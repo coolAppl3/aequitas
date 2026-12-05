@@ -6,6 +6,7 @@ import express, { Application } from 'express';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { accountsRouter } from './routers/accountsRouter';
+import { collectionsRouter } from './routers/collectionsRouter';
 
 export const app: Application = express();
 
@@ -50,6 +51,7 @@ app.use(express.static(path.join(__dirname, '../client/dist')));
 
 // routes
 app.use('/api/accounts', accountsRouter);
+app.use('/api/collections', collectionsRouter);
 
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/dist/index.html'));

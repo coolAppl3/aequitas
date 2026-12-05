@@ -1,9 +1,9 @@
-import { Pool, RowDataPacket } from 'mysql2/promise';
+import { PoolConnection, RowDataPacket } from 'mysql2/promise';
 import { logUnexpectedError } from '../logs/errorLogger';
 import { Request } from 'express';
 
 export async function verifyParticipantUuidHelper(
-  executor: Pool,
+  executor: PoolConnection,
   req: Request,
   data: {
     participantPublicAccountId: string;

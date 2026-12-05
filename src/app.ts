@@ -7,6 +7,7 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { accountsRouter } from './routers/accountsRouter';
 import { collectionsRouter } from './routers/collectionsRouter';
+import { authenticator } from './middleware/authenticator';
 
 export const app: Application = express();
 
@@ -48,6 +49,9 @@ app.use((req, res, next) => {
 app.use(express.static(path.join(__dirname, '../client/dist')));
 
 // rate limiter
+
+// authenticator
+app.use('/api/', authenticator);
 
 // routes
 app.use('/api/accounts', accountsRouter);

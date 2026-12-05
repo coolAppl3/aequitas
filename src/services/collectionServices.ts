@@ -71,7 +71,7 @@ export async function createCollectionService(
         collection_public_id,
         account_id,
         participant_public_account_id,
-        unregistered_public_account_id,
+        unregistered_participant_name,
         title,
         currency_code,
         created_on_timestamp

@@ -24,14 +24,16 @@ export async function authenticator(
     return;
   }
 
+  const authSessionId: string | null = getRequestCookie(req, 'authSessionId');
+
   if (nonAuthEndpoints.has(req.path)) {
-    res
-      .status(403)
-      .json({ message: 'You must sign out before proceeding.', reason: 'signedIn' });
+    authSessionId
+      ? res
+          .status(403)
+          .json({ message: 'You must sign out before proceeding.', reason: 'signedIn' })
+      : next();
     return;
   }
-
-  const authSessionId: string | null = getRequestCookie(req, 'authSessionId');
 
   if (!authSessionId) {
     res.status(401).json({ message: 'Sign in session expired.', reason: 'authSessionExpired' });

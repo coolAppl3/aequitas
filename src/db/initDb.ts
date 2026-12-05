@@ -15,6 +15,7 @@ export async function initDb(): Promise<void> {
 
   await createAuthSessionsTable();
 
+  await createCurrenciesTable();
   await createCollectionsTable();
   await createBillsTable();
   await createBillTagsTable();
@@ -141,6 +142,19 @@ async function createAuthSessionsTable(): Promise<void> {
         FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
       );`,
       [AUTH_EXTENSIONS_LIMIT]
+    );
+  } catch (err: unknown) {
+    console.log(err);
+  }
+}
+
+async function createCurrenciesTable(): Promise<void> {
+  try {
+    await dbPool.execute(
+      `CREATE TABLE IF NOT EXISTS currencies (
+        currency_code VARCHAR(6) PRIMARY KEY,
+        currency_name VARCHAR(40) NOT NULL
+      );`
     );
   } catch (err: unknown) {
     console.log(err);

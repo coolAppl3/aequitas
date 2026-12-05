@@ -3,7 +3,7 @@ import { generateCryptoUuid } from '../util/randomGenerator';
 import { Request, Response } from 'express';
 import { logUnexpectedError } from '../logs/errorLogger';
 import { MAX_COLLECTIONS_COUNT } from '../util/constants/collectionConstants';
-import { generatePlaceHolders } from '../util/sql/sqlUtils';
+import { generatePlaceHolders, isSqlError } from '../util/sql/sqlUtils';
 
 export async function createCollectionService(
   executor: PoolConnection,
@@ -66,7 +66,7 @@ export async function createCollectionService(
       return null;
     }
 
-    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+    await executor.execute<ResultSetHeader>(
       `INSERT INTO collections (
         collection_public_id,
         account_id,
@@ -98,6 +98,22 @@ export async function createCollectionService(
         serviceName: createCollectionService.name,
         description: 'Attempted to send two responses.',
       });
+      return null;
+    }
+
+    if (!isSqlError(err)) {
+      res.status(500).json({ message: 'Internal server error.' });
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: createCollectionService.name,
+      });
+
+      return null;
+    }
+
+    if (err.sqlMessage?.includes('collections_ibfk_3')) {
+      res.status(400).json({ message: 'Invalid currency code', reason: 'invalidCurrencyCode' });
       return null;
     }
 

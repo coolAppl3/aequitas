@@ -171,9 +171,11 @@ async function createCollectionsTable(): Promise<void> {
         participant_account_id INT UNSIGNED,
         unregistered_participant_name VARCHAR(60),
         title VARCHAR(50) NOT NULL,
+        currency_code VARCHAR(6) NOT NULL,
         created_on_timestamp BIGINT UNSIGNED NOT NULL,
         
-        FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
+        FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE,
+        FOREIGN KEY (currency_code) REFERENCES currencies(currency_code) ON DELETE CASCADE
       );`
     );
   } catch (err: unknown) {

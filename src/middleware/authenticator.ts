@@ -107,6 +107,35 @@ export async function authenticator(
   }
 }
 
+export async function handleAuthenticatorFailure(req: Request, res: Response): Promise<void> {
+  try {
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err: null,
+      req,
+      description: 'authenticator passed a request without supplying an accountId value.',
+    });
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err,
+      req,
+      description: `${handleAuthenticatorFailure.name} failure.`,
+    });
+  }
+}
+
 declare global {
   namespace Express {
     interface Request {

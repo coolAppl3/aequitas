@@ -168,7 +168,7 @@ async function createCollectionsTable(): Promise<void> {
         collection_id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
         collection_public_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
         account_id INT UNSIGNED NOT NULL,
-        participant_public_account_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        participant_public_account_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,
         unregistered_participant_name VARCHAR(60),
         title VARCHAR(50) NOT NULL,
         currency_code VARCHAR(6) NOT NULL,

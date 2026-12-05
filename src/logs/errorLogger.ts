@@ -30,8 +30,8 @@ export async function logUnexpectedError(errorData: LogUnexpectedErrorData): Pro
       ) VALUES (${generatePlaceHolders(8)});`,
       [
         currentTimestamp,
-        req?.method || null,
         req?.originalUrl || null,
+        req?.method || null,
         serviceName || null,
         helperName || null,
         message || null,

@@ -16,6 +16,7 @@ export async function initDb(): Promise<void> {
   await createAuthSessionsTable();
 
   await createCollectionsTable();
+  await createBillsTable();
 
   await createUnexpectedErrorsTable();
 
@@ -158,6 +159,30 @@ async function createCollectionsTable(): Promise<void> {
         created_on_timestamp BIGINT UNSIGNED NOT NULL,
         
         FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
+      );`
+    );
+  } catch (err: unknown) {
+    console.log(err);
+  }
+}
+
+async function createBillsTable(): Promise<void> {
+  try {
+    await dbPool.execute(
+      `CREATE TABLE IF NOT EXISTS bills (
+        bill_id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+        account_id INT UNSIGNED NOT NULL,
+        participant_account_id INT UNSIGNED,
+        collection_id INT UNSIGNED NOT NULL,
+        title VARCHAR(50) NOT NULL,
+        amount INT UNSIGNED NOT NULL,
+        self_amount INT UNSIGNED,
+        other_amount INT UNSIGNED,
+        created_on_timestamp BIGINT UNSIGNED NOT NULL,
+
+        FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE,
+        FOREIGN KEY (participant_account_id) REFERENCES accounts(account_id) ON DELETE CASCADE,
+        FOREIGN KEY (collection_id) REFERENCES collections(collection_id) ON DELETE CASCADE
       );`
     );
   } catch (err: unknown) {

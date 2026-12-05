@@ -15,6 +15,8 @@ export async function initDb(): Promise<void> {
 
   await createAuthSessionsTable();
 
+  await createCollectionsTable();
+
   await createUnexpectedErrorsTable();
 
   console.log('Database initialized.');
@@ -113,7 +115,7 @@ async function createAccountDeletionTable(): Promise<void> {
         emails_sent TINYINT UNSIGNED NOT NULL CHECK(emails_sent <= ?),
         failed_attempts TINYINT UNSIGNED NOT NULL CHECK(failed_attempts <= ?),
         expiry_timestamp BIGINT UNSIGNED NOT NULL,
-        
+
         FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
       );`,
       [ACCOUNT_EMAILS_SENT_LIMIT, ACCOUNT_FAILED_ATTEMPTS_LIMIT]
@@ -137,6 +139,26 @@ async function createAuthSessionsTable(): Promise<void> {
         FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
       );`,
       [AUTH_EXTENSIONS_LIMIT]
+    );
+  } catch (err: unknown) {
+    console.log(err);
+  }
+}
+
+async function createCollectionsTable(): Promise<void> {
+  try {
+    await dbPool.execute(
+      `CREATE TABLE IF NOT EXISTS collections (
+        collection_id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+        collection_public_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+        account_id INT UNSIGNED NOT NULL,
+        participant_account_id INT UNSIGNED,
+        unregistered_participant_name VARCHAR(60),
+        title VARCHAR(50) NOT NULL,
+        created_on_timestamp BIGINT UNSIGNED NOT NULL,
+        
+        FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
+      );`
     );
   } catch (err: unknown) {
     console.log(err);

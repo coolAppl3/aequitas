@@ -9,7 +9,7 @@ export function isValidBillTagName(value: any): boolean {
   return regex.test(value);
 }
 
-export function sanitizeBillTags(tags: string[], itemId: number): [number, string][] {
+export function sanitizeBillTags(tags: string[], billId: number): [number, string][] {
   const tagsSet: Set<string> = tags
     .slice(0, BILL_TAGS_COUNT_LIMIT)
     .reduce((acc: Set<string>, currentTag: string) => {
@@ -24,7 +24,7 @@ export function sanitizeBillTags(tags: string[], itemId: number): [number, strin
   const sanitizedTags: [number, string][] = [];
 
   for (const tag of tagsSet) {
-    sanitizedTags.push([itemId, tag]);
+    sanitizedTags.push([billId, tag]);
   }
 
   return sanitizedTags;

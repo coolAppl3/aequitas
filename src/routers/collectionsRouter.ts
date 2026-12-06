@@ -9,7 +9,10 @@ import {
 import { logUnexpectedError } from '../logs/errorLogger';
 import { verifyParticipantUuidHelper } from '../helpers/collectionHelpers';
 import { dbPool } from '../db/db';
-import { createCollectionService } from '../services/collectionServices';
+import {
+  createCollectionService,
+  updateCollectionTitleService,
+} from '../services/collectionServices';
 
 export const collectionsRouter: Router = express.Router();
 
@@ -111,5 +114,67 @@ collectionsRouter.post('/', async (req: Request, res: Response) => {
     await logUnexpectedError({ err, req });
   } finally {
     connection?.release();
+  }
+});
+
+collectionsRouter.patch('/title', async (req: Request, res: Response) => {
+  const accountId: number | undefined = req.accountId;
+
+  if (!accountId) {
+    await handleAuthenticatorFailure(req, res);
+    return;
+  }
+
+  type RequestData = {
+    collectionId: number;
+    newTitle: string;
+  };
+
+  const requestData: RequestData = req.body;
+
+  const expectedKeys: string[] = ['collectionId', 'newTitle'];
+  if (undefinedValuesDetected(requestData, expectedKeys)) {
+    res.status(400).json({ message: 'Invalid request data.' });
+    return;
+  }
+
+  const { collectionId, newTitle } = requestData;
+
+  if (!Number.isInteger(collectionId)) {
+    res.status(400).json({ message: 'Invalid collection ID.', reason: 'invalidCollectionId' });
+    return;
+  }
+
+  if (!isValidCollectionTitle(newTitle)) {
+    res.status(400).json({ message: 'Invalid collection title.', reason: 'invalidTitle' });
+    return;
+  }
+
+  try {
+    const titleUpdated: boolean = await updateCollectionTitleService(dbPool, req, res, {
+      accountId,
+      collectionId,
+      newTitle,
+    });
+
+    if (!titleUpdated) {
+      return;
+    }
+
+    res.json({});
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({ err, req });
   }
 });

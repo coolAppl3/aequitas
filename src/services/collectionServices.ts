@@ -166,7 +166,7 @@ export async function updateCollectionTitleService(
     if (newTitle === collectionDetails.title) {
       res
         .status(403)
-        .json({ message: 'Collection already has this title.', reason: 'identicalTitle' });
+        .json({ message: 'Collection already has this title set.', reason: 'identicalTitle' });
       return false;
     }
 
@@ -211,6 +211,112 @@ export async function updateCollectionTitleService(
       err,
       req,
       serviceName: updateCollectionTitleService.name,
+    });
+
+    return false;
+  }
+}
+
+export async function updateCollectionCurrencyCodeService(
+  executor: Pool,
+  req: Request,
+  res: Response,
+  data: {
+    accountId: number;
+    collectionId: number;
+    newCurrencyCode: string;
+  }
+): Promise<boolean> {
+  const { accountId, collectionId, newCurrencyCode } = data;
+
+  try {
+    type CollectionDetails = {
+      currency_code: string;
+    };
+
+    const [collectionRows] = await executor.execute<RowDataPacket[]>(
+      `SELECT
+        currency_code
+      FROM
+        collections
+      WHERE
+        collection_id = ? AND
+        account_id = ?;`,
+      [collectionId, accountId]
+    );
+
+    const collectionDetails = collectionRows[0] as CollectionDetails | undefined;
+
+    if (!collectionDetails) {
+      res.status(404).json({ message: 'Collection not found.', reason: 'notFound' });
+      return false;
+    }
+
+    if (newCurrencyCode === collectionDetails.currency_code) {
+      res.status(403).json({
+        message: 'Collection already has this currency code set.',
+        reason: 'identicalTitle',
+      });
+      return false;
+    }
+
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `UPDATE
+        collections
+      SET
+        currency_code = ?
+      WHERE
+        collection_id = ?;`,
+      [newCurrencyCode, collectionId]
+    );
+
+    if (resultSetHeader.affectedRows === 0) {
+      res.status(500).json({ message: 'Internal server error.' });
+      await logUnexpectedError({
+        err: null,
+        req,
+        serviceName: updateCollectionCurrencyCodeService.name,
+        description: 'Failed to update collection currency_code.',
+      });
+
+      return false;
+    }
+
+    return true;
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: updateCollectionCurrencyCodeService.name,
+        description: 'Attempted to send two responses.',
+      });
+      return false;
+    }
+
+    if (!isSqlError(err)) {
+      res.status(500).json({ message: 'Internal server error.' });
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: updateCollectionCurrencyCodeService.name,
+      });
+
+      return false;
+    }
+
+    if (err.sqlMessage?.includes('collections_ibfk_3')) {
+      res.status(400).json({ message: 'Invalid currency code', reason: 'invalidCurrencyCode' });
+      return false;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err,
+      req,
+      serviceName: updateCollectionCurrencyCodeService.name,
     });
 
     return false;

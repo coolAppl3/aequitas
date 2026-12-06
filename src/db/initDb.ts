@@ -190,7 +190,7 @@ async function createBillsTable(): Promise<void> {
       `CREATE TABLE IF NOT EXISTS bills (
         bill_id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
         account_id INT UNSIGNED NOT NULL,
-        participant_account_id INT UNSIGNED,
+        participant_public_account_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin,
         collection_id INT UNSIGNED NOT NULL,
         title VARCHAR(50) NOT NULL,
         amount INT UNSIGNED NOT NULL,
@@ -199,7 +199,7 @@ async function createBillsTable(): Promise<void> {
         created_on_timestamp BIGINT UNSIGNED NOT NULL,
 
         FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE,
-        FOREIGN KEY (participant_account_id) REFERENCES accounts(account_id) ON DELETE CASCADE,
+        FOREIGN KEY (participant_public_account_id) REFERENCES accounts(public_account_id) ON DELETE CASCADE,
         FOREIGN KEY (collection_id) REFERENCES collections(collection_id) ON DELETE CASCADE
       );`
     );

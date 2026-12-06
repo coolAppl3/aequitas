@@ -1,4 +1,4 @@
-import { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { generateCryptoUuid } from '../util/randomGenerator';
 import { Request, Response } from 'express';
 import { logUnexpectedError } from '../logs/errorLogger';
@@ -125,5 +125,94 @@ export async function createCollectionService(
     });
 
     return null;
+  }
+}
+
+export async function updateCollectionTitleService(
+  executor: Pool,
+  req: Request,
+  res: Response,
+  data: {
+    accountId: number;
+    collectionId: number;
+    newTitle: string;
+  }
+): Promise<boolean> {
+  const { accountId, collectionId, newTitle } = data;
+
+  try {
+    type CollectionDetails = {
+      title: string;
+    };
+
+    const [collectionRows] = await executor.execute<RowDataPacket[]>(
+      `SELECT
+        title
+      FROM
+        collections
+      WHERE
+        collection_id = ? AND
+        account_id = ?;`,
+      [collectionId, accountId]
+    );
+
+    const collectionDetails = collectionRows[0] as CollectionDetails | undefined;
+
+    if (!collectionDetails) {
+      res.status(404).json({ message: 'Collection not found.', reason: 'notFound' });
+      return false;
+    }
+
+    if (newTitle === collectionDetails.title) {
+      res
+        .status(403)
+        .json({ message: 'Collection already has this title.', reason: 'identicalTitle' });
+      return false;
+    }
+
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `UPDATE
+        collections
+      SET
+        title = ?
+      WHERE
+        collection_id = ?;`,
+      [newTitle, collectionId]
+    );
+
+    if (resultSetHeader.affectedRows === 0) {
+      res.status(500).json({ message: 'Internal server error.' });
+      await logUnexpectedError({
+        err: null,
+        req,
+        serviceName: updateCollectionTitleService.name,
+        description: 'Failed to update collection title.',
+      });
+
+      return false;
+    }
+
+    return true;
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: updateCollectionTitleService.name,
+        description: 'Attempted to send two responses.',
+      });
+      return false;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err,
+      req,
+      serviceName: updateCollectionTitleService.name,
+    });
+
+    return false;
   }
 }

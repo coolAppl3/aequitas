@@ -194,8 +194,8 @@ async function createBillsTable(): Promise<void> {
         collection_id INT UNSIGNED NOT NULL,
         title VARCHAR(50) NOT NULL,
         amount INT UNSIGNED NOT NULL,
-        self_amount INT UNSIGNED,
-        other_amount INT UNSIGNED,
+        self_only_amount INT UNSIGNED NOT NULL,
+        participant_only_amount INT UNSIGNED NOT NULL,
         created_on_timestamp BIGINT UNSIGNED NOT NULL,
 
         FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE,

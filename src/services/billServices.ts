@@ -1,0 +1,166 @@
+import { Request, Response } from 'express';
+import { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import { logUnexpectedError } from '../logs/errorLogger';
+import { generatePlaceHolders, isSqlError } from '../util/sql/sqlUtils';
+import { sanitizeBillTags } from '../util/validation/billTagsValidation';
+import { insertBillTagsHelper } from '../helpers/billTagHelpers';
+import { MAX_BILLS_COUNT } from '../util/constants/collectionConstants';
+
+export async function createBillService(
+  executor: PoolConnection,
+  req: Request,
+  res: Response,
+  data: {
+    accountId: number;
+    createdOnTimestamp: number;
+    participantPublicAccountId: string | null;
+    collectionId: number;
+    title: string;
+    amount: number;
+    selfOnlyAmount: number;
+    participantOnlyAmount: number;
+    tags: string[];
+  }
+): Promise<number | null> {
+  const {
+    accountId,
+    createdOnTimestamp,
+    participantPublicAccountId,
+    collectionId,
+    title,
+    amount,
+    selfOnlyAmount,
+    participantOnlyAmount,
+    tags,
+  } = data;
+
+  try {
+    type CollectionDetails = {
+      bills_count: number;
+      collection_exists: boolean;
+    };
+
+    const [collectionRows] = await executor.execute<RowDataPacket[]>(
+      `SELECT
+        COUNT(*) AS bills_count,
+        EXISTS (
+          SELECT 1 FROM collections WHERE collection_id = :collectionId AND (
+            participant_public_account_id = :participantPublicAccountId
+            OR participant_public_account_id IS NULL AND :participantPublicAccountId IS NULL
+          )
+        ) AS collection_exists
+      FROM
+        bills
+      WHERE
+        collection_id = :collectionId;`,
+      { collectionId, participantPublicAccountId }
+    );
+
+    const collectionDetails = collectionRows[0] as CollectionDetails | undefined;
+
+    if (!collectionDetails) {
+      res.status(500).json({ message: 'Internal server error.' });
+      await logUnexpectedError({
+        err: null,
+        req,
+        serviceName: createBillService.name,
+        description: 'Failed to fetch collection details.',
+      });
+
+      return null;
+    }
+
+    if (!collectionDetails.collection_exists) {
+      res.status(404).json({ message: 'Collection not found.', reason: 'collectionNotFound' });
+      return null;
+    }
+
+    if (collectionDetails.bills_count >= MAX_BILLS_COUNT) {
+      res.status(403).json({ message: 'Bills limit reached.', reason: 'billsLimitReached' });
+      return null;
+    }
+
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `INSERT INTO bills (
+        account_id,
+        participant_public_account_id,
+        collection_id,
+        title,
+        amount,
+        self_only_amount,
+        participant_only_amount,
+        created_on_timestamp
+      ) VALUES (${generatePlaceHolders(8)});`,
+      [
+        accountId,
+        participantPublicAccountId,
+        collectionId,
+        title,
+        amount,
+        selfOnlyAmount,
+        participantOnlyAmount,
+        createdOnTimestamp,
+      ]
+    );
+
+    const itemId: number = resultSetHeader.insertId;
+    const sanitizedTags: [number, string][] = sanitizeBillTags(tags, itemId);
+
+    const tagsInserted: boolean =
+      sanitizedTags.length === 0
+        ? true
+        : await insertBillTagsHelper(executor, req, { sanitizedTags });
+
+    if (!tagsInserted) {
+      res.status(500).json({ message: 'Internal server error.' });
+      await logUnexpectedError({
+        err: null,
+        req,
+        helperName: insertBillTagsHelper.name,
+        serviceName: createBillService.name,
+        description: 'Failed to insert bill_tags rows.',
+      });
+
+      return null;
+    }
+
+    return itemId;
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: createBillService.name,
+        description: 'Attempted to send two responses.',
+      });
+      return null;
+    }
+
+    if (!isSqlError(err)) {
+      res.status(500).json({ message: 'Internal server error.' });
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: createBillService.name,
+      });
+
+      return null;
+    }
+
+    if (err.sqlMessage?.includes('bills_ibfk_3`')) {
+      res.status(404).json({ message: 'Collection not found.', reason: 'collectionNotFound' });
+      return null;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err,
+      req,
+      serviceName: createBillService.name,
+    });
+
+    return null;
+  }
+}

@@ -11,6 +11,7 @@ import { verifyParticipantUuidHelper } from '../helpers/collectionHelpers';
 import { dbPool } from '../db/db';
 import {
   createCollectionService,
+  updateCollectionCurrencyCodeService,
   updateCollectionTitleService,
 } from '../services/collectionServices';
 
@@ -158,6 +159,73 @@ collectionsRouter.patch('/title', async (req: Request, res: Response) => {
     });
 
     if (!titleUpdated) {
+      return;
+    }
+
+    res.json({});
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({ err, req });
+  }
+});
+
+collectionsRouter.patch('/currency', async (req: Request, res: Response) => {
+  const accountId: number | undefined = req.accountId;
+
+  if (!accountId) {
+    await handleAuthenticatorFailure(req, res);
+    return;
+  }
+
+  type RequestData = {
+    collectionId: number;
+    newCurrencyCode: string;
+  };
+
+  const requestData: RequestData = req.body;
+
+  const expectedKeys: string[] = ['collectionId', 'newCurrencyCode'];
+  if (undefinedValuesDetected(requestData, expectedKeys)) {
+    res.status(400).json({ message: 'Invalid request data.' });
+    return;
+  }
+
+  const { collectionId, newCurrencyCode } = requestData;
+
+  if (!Number.isInteger(collectionId)) {
+    res.status(400).json({ message: 'Invalid collection ID.', reason: 'invalidCollectionId' });
+    return;
+  }
+
+  if (!isValidCurrencyCode(newCurrencyCode)) {
+    res.status(400).json({ message: 'Invalid currency code.', reason: 'invalidCurrencyCode' });
+    return;
+  }
+
+  try {
+    const currencyCodeUpdated: boolean = await updateCollectionCurrencyCodeService(
+      dbPool,
+      req,
+      res,
+      {
+        accountId,
+        collectionId,
+        newCurrencyCode,
+      }
+    );
+
+    if (!currencyCodeUpdated) {
       return;
     }
 

@@ -1,3 +1,144 @@
-import express, { Router } from 'express';
+import express, { Request, Response, Router } from 'express';
+import { handleAuthenticatorFailure } from '../middleware/authenticator';
+import { logUnexpectedError } from '../logs/errorLogger';
+import { dbPool } from '../db/db';
+import { undefinedValuesDetected } from '../util/validation/requestValidation';
+import { isValidUuid } from '../util/randomGenerator';
+import { isValidBillTitle } from '../util/validation/billValidation';
+import { MAX_BILL_AMOUNT } from '../util/constants/billConstants';
+import { createBillService } from '../services/billServices';
 
 export const billsRouter: Router = express.Router();
+
+billsRouter.post('/', async (req: Request, res: Response) => {
+  const accountId: number | undefined = req.accountId;
+
+  if (!accountId) {
+    await handleAuthenticatorFailure(req, res);
+    return;
+  }
+
+  type RequestData = {
+    participantPublicAccountId: string | null;
+    collectionId: number;
+    title: string;
+    amount: number;
+    selfOnlyAmount: number;
+    participantOnlyAmount: number;
+    tags: string[];
+  };
+
+  const requestData: RequestData = req.body;
+
+  const expectedKeys: string[] = [
+    'participantPublicAccountId',
+    'collectionId',
+    'title',
+    'amount',
+    'selfOnlyAmount',
+    'participantOnlyAmount',
+    'tags',
+  ];
+  if (undefinedValuesDetected(requestData, expectedKeys)) {
+    res.status(400).json({ message: 'Invalid request data.' });
+    return;
+  }
+
+  const {
+    participantPublicAccountId,
+    collectionId,
+    title,
+    amount,
+    selfOnlyAmount,
+    participantOnlyAmount,
+  } = requestData;
+
+  if (participantPublicAccountId && !isValidUuid(participantPublicAccountId)) {
+    res.status(400).json({
+      message: 'Invalid participant account ID.',
+      reason: 'invalidParticipantPublicAccountId',
+    });
+    return;
+  }
+
+  if (!Number.isInteger(collectionId)) {
+    res.status(400).json({ message: 'Invalid collection ID.', reason: 'invalidCollectionId' });
+    return;
+  }
+
+  if (!isValidBillTitle(title)) {
+    res.status(400).json({ message: 'Invalid bill title.', reason: 'invalidTitle' });
+    return;
+  }
+
+  if (!Number.isInteger(amount) || amount < 0 || amount > MAX_BILL_AMOUNT) {
+    res.status(400).json({ message: 'Invalid bill amount.', reason: 'invalidAmount' });
+    return;
+  }
+
+  if (
+    !Number.isInteger(selfOnlyAmount) ||
+    selfOnlyAmount < 0 ||
+    selfOnlyAmount > MAX_BILL_AMOUNT
+  ) {
+    res.status(400).json({ message: 'Invalid self-only amount.', reason: 'invalidAmount' });
+    return;
+  }
+
+  if (
+    !Number.isInteger(participantOnlyAmount) ||
+    participantOnlyAmount < 0 ||
+    participantOnlyAmount > MAX_BILL_AMOUNT
+  ) {
+    res
+      .status(400)
+      .json({ message: 'Invalid participant-only amount.', reason: 'invalidAmount' });
+    return;
+  }
+
+  if (selfOnlyAmount + participantOnlyAmount > MAX_BILL_AMOUNT) {
+    res.status(400).json({
+      message: 'Self-only and participant-only amount exceed maximum bill amount limit.',
+      reason: 'selfAndParticipantOnlyExceedLimit',
+    });
+  }
+
+  let connection;
+
+  try {
+    connection = await dbPool.getConnection();
+    await connection.beginTransaction();
+
+    const createdOnTimestamp: number = Date.now();
+    const itemId: number | null = await createBillService(connection, req, res, {
+      accountId,
+      createdOnTimestamp,
+      ...requestData,
+    });
+
+    if (!itemId) {
+      await connection.rollback();
+      return;
+    }
+
+    await connection.commit();
+    res.status(201).json({ itemId, createdOnTimestamp });
+  } catch (err: unknown) {
+    console.log(err);
+    await connection?.rollback();
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({ err, req });
+  } finally {
+    connection?.release();
+  }
+});

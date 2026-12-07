@@ -44,16 +44,13 @@ export async function createBillService(
       `SELECT
         COUNT(*) AS bills_count,
         EXISTS (
-          SELECT 1 FROM collections WHERE collection_id = :collectionId AND (
-            participant_public_account_id = :participantPublicAccountId
-            OR participant_public_account_id IS NULL AND :participantPublicAccountId IS NULL
-          )
+          SELECT 1 FROM collections WHERE collection_id = :collectionId AND account_id = :accountId
         ) AS collection_exists
       FROM
         bills
       WHERE
         collection_id = :collectionId;`,
-      { collectionId, participantPublicAccountId }
+      { collectionId, accountId }
     );
 
     const collectionDetails = collectionRows[0] as CollectionDetails | undefined;

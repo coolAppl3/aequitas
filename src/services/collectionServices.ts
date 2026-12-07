@@ -74,8 +74,9 @@ export async function createCollectionService(
         unregistered_participant_name,
         title,
         currency_code,
-        created_on_timestamp
-      ) VALUES (${generatePlaceHolders(7)});`,
+        created_on_timestamp,
+        updated_on_timestamp
+      ) VALUES (${generatePlaceHolders(8)});`,
       [
         collectionPublicId,
         accountId,
@@ -83,6 +84,7 @@ export async function createCollectionService(
         unregisteredParticipantName,
         title,
         currencyCode,
+        currentTimestamp,
         currentTimestamp,
       ]
     );

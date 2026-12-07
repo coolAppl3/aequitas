@@ -173,6 +173,7 @@ async function createCollectionsTable(): Promise<void> {
         title VARCHAR(50) NOT NULL,
         currency_code VARCHAR(6) NOT NULL,
         created_on_timestamp BIGINT UNSIGNED NOT NULL,
+        updated_on_timestamp BIGINT UNSIGNED NOT NULL,
         
         FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE,
         FOREIGN KEY (participant_public_account_id) REFERENCES accounts(public_account_id) ON DELETE CASCADE,

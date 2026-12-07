@@ -3,8 +3,12 @@ import { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { logUnexpectedError } from '../logs/errorLogger';
 import { generatePlaceHolders, isSqlError } from '../util/sql/sqlUtils';
 import { sanitizeBillTags } from '../util/validation/billTagsValidation';
-import { insertBillTagsHelper } from '../helpers/billTagHelpers';
+import {
+  handleBillTagsReconciliationHelper,
+  insertBillTagsHelper,
+} from '../helpers/billTagHelpers';
 import { MAX_BILLS_COUNT } from '../util/constants/collectionConstants';
+import { setCollectionUpdatedOnTimestampHelper } from '../helpers/collectionHelpers';
 
 export async function createBillService(
   executor: PoolConnection,
@@ -159,5 +163,120 @@ export async function createBillService(
     });
 
     return null;
+  }
+}
+
+export async function updateBillService(
+  executor: PoolConnection,
+  req: Request,
+  res: Response,
+  data: {
+    accountId: number;
+    updatedOnTimestamp: number;
+    collectionId: number;
+    billId: number;
+    title: string;
+    amount: number;
+    selfOnlyAmount: number;
+    participantOnlyAmount: number;
+    tags: string[];
+  }
+): Promise<boolean> {
+  const {
+    accountId,
+    updatedOnTimestamp,
+    collectionId,
+    billId,
+    title,
+    amount,
+    selfOnlyAmount,
+    participantOnlyAmount,
+    tags,
+  } = data;
+
+  try {
+    const [billRows] = await executor.execute<RowDataPacket[]>(
+      `SELECT
+        1
+      FROM
+        bills
+      WHERE
+        bill_id = ? AND
+        account_id = ?;`,
+      [billId, accountId]
+    );
+
+    if (billRows.length === 0) {
+      res.status(404).json({ message: 'Bill not found.', reason: 'billNotFound' });
+      return false;
+    }
+
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `UPDATE
+        bills
+      SET
+        title = ?,
+        amount = ?,
+        self_only_amount = ?,
+        participant_only_amount = ?
+      WHERE
+        bill_id = ?;`,
+      [title, amount, selfOnlyAmount, participantOnlyAmount, billId]
+    );
+
+    if (resultSetHeader.affectedRows === 0) {
+      res.status(500).json({ message: 'Internal server error.' });
+      await logUnexpectedError({
+        err: null,
+        req,
+        serviceName: updateBillService.name,
+        description: 'Failed to update bills row.',
+      });
+
+      return false;
+    }
+
+    const reconciliationSuccessful: boolean = await handleBillTagsReconciliationHelper(
+      executor,
+      req,
+      { billId, tags }
+    );
+
+    if (!reconciliationSuccessful) {
+      return false;
+    }
+
+    const collectionTimestampUpdated: boolean = await setCollectionUpdatedOnTimestampHelper(
+      executor,
+      req,
+      { collectionId, updatedOnTimestamp }
+    );
+
+    if (!collectionTimestampUpdated) {
+      return false;
+    }
+
+    return true;
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: updateBillService.name,
+        description: 'Attempted to send two responses.',
+      });
+      return false;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err,
+      req,
+      serviceName: updateBillService.name,
+    });
+
+    return false;
   }
 }

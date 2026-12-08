@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { logUnexpectedError } from '../logs/errorLogger';
 import { generatePlaceHolders, isSqlError } from '../util/sql/sqlUtils';
 import { sanitizeBillTags } from '../util/validation/billTagsValidation';
@@ -275,6 +275,70 @@ export async function updateBillService(
       err,
       req,
       serviceName: updateBillService.name,
+    });
+
+    return false;
+  }
+}
+
+export async function deleteBillService(
+  executor: Pool,
+  req: Request,
+  res: Response,
+  data: {
+    accountId: number;
+    collectionId: number;
+    billId: number;
+  }
+): Promise<boolean> {
+  const { accountId, collectionId, billId } = data;
+
+  try {
+    const [resultSeyHeader] = await executor.execute<ResultSetHeader>(
+      `DELETE FROM
+        bills
+      WHERE
+        bill_id = ? AND
+        account_id = ?;`,
+      [billId, accountId]
+    );
+
+    const billDeleted: boolean = resultSeyHeader.affectedRows > 0;
+
+    if (!billDeleted) {
+      res.status(404).json({ message: 'Bill not found.', reason: 'billNotFound' });
+      await logUnexpectedError({
+        err: null,
+        req,
+        serviceName: deleteBillService.name,
+        description: 'Failed to delete bill or bill does not exist.',
+      });
+    }
+
+    await setCollectionUpdatedOnTimestampHelper(executor, req, {
+      collectionId,
+      updatedOnTimestamp: Date.now(),
+    });
+
+    return billDeleted;
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: deleteBillService.name,
+        description: 'Attempted to send two responses.',
+      });
+      return false;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err,
+      req,
+      serviceName: deleteBillService.name,
     });
 
     return false;

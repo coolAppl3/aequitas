@@ -6,7 +6,11 @@ import { undefinedValuesDetected } from '../util/validation/requestValidation';
 import { isValidUuid } from '../util/randomGenerator';
 import { isValidBillTitle } from '../util/validation/billValidation';
 import { MAX_BILL_AMOUNT } from '../util/constants/billConstants';
-import { createBillService, updateBillService } from '../services/billServices';
+import {
+  createBillService,
+  deleteBillService,
+  updateBillService,
+} from '../services/billServices';
 import { PoolConnection } from 'mysql2/promise';
 
 export const billsRouter: Router = express.Router();
@@ -266,5 +270,55 @@ billsRouter.patch('/', async (req: Request, res: Response) => {
     await logUnexpectedError({ err, req });
   } finally {
     connection?.release();
+  }
+});
+
+billsRouter.delete('/', async (req: Request, res: Response) => {
+  const accountId: number | undefined = req.accountId;
+
+  if (!accountId) {
+    await handleAuthenticatorFailure(req, res);
+    return;
+  }
+
+  const collectionId: number = +(req.query.collectionId || 0);
+  const billId: number = +(req.query.billId || 0);
+
+  if (!Number.isInteger(collectionId) || collectionId === 0) {
+    res.status(400).json({ message: 'Invalid bill ID.', reason: 'invalidBillId' });
+    return;
+  }
+
+  if (!Number.isInteger(billId) || billId === 0) {
+    res.status(400).json({ message: 'Invalid bill ID.', reason: 'invalidBillId' });
+    return;
+  }
+
+  try {
+    const billDeleted: boolean = await deleteBillService(dbPool, req, res, {
+      accountId,
+      collectionId,
+      billId,
+    });
+
+    if (!billDeleted) {
+      return;
+    }
+
+    res.json({});
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({ err, req });
   }
 });

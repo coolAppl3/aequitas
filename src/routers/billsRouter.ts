@@ -104,7 +104,7 @@ billsRouter.post('/', async (req: Request, res: Response) => {
     });
   }
 
-  let connection;
+  let connection: PoolConnection | null = null;
 
   try {
     connection = await dbPool.getConnection();

@@ -14,6 +14,7 @@ import {
   updateCollectionCurrencyCodeService,
   updateCollectionTitleService,
 } from '../services/collectionServices';
+import { PoolConnection } from 'mysql2/promise';
 
 export const collectionsRouter: Router = express.Router();
 
@@ -65,7 +66,7 @@ collectionsRouter.post('/', async (req: Request, res: Response) => {
     return;
   }
 
-  let connection;
+  let connection: PoolConnection | null = null;
 
   try {
     connection = await dbPool.getConnection();

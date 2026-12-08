@@ -1,4 +1,4 @@
-import { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { logUnexpectedError } from '../logs/errorLogger';
 import { Request } from 'express';
 
@@ -42,7 +42,7 @@ export async function verifyParticipantUuidHelper(
 }
 
 export async function setCollectionUpdatedOnTimestampHelper(
-  executor: PoolConnection,
+  executor: Pool | PoolConnection,
   req: Request,
   data: {
     collectionId: number;

@@ -8,6 +8,7 @@ import { isValidBillTitle } from '../util/validation/billValidation';
 import { MAX_BILL_AMOUNT } from '../util/constants/billConstants';
 import {
   createBillService,
+  deleteAllBillsService,
   deleteBillService,
   updateBillService,
 } from '../services/billServices';
@@ -306,6 +307,57 @@ billsRouter.delete('/', async (req: Request, res: Response) => {
     }
 
     res.json({});
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({ err, req });
+  }
+});
+
+billsRouter.delete('/all/:collectionId', async (req: Request, res: Response) => {
+  const accountId: number | undefined = req.accountId;
+
+  if (!accountId) {
+    await handleAuthenticatorFailure(req, res);
+    return;
+  }
+
+  const collectionId: number = +(req.params.collectionId || 0);
+
+  if (!Number.isInteger(collectionId) || collectionId === 0) {
+    res.status(400).json({ message: 'Invalid collection ID.', reason: 'invalidCollectionId' });
+    return;
+  }
+
+  try {
+    const billsDeletedCount: number | null = await deleteAllBillsService(dbPool, req, res, {
+      accountId,
+      collectionId,
+    });
+
+    if (billsDeletedCount === null) {
+      return;
+    }
+
+    if (billsDeletedCount === 0) {
+      res
+        .status(404)
+        .json({ message: 'No bills found in this collection.', reason: 'billsNotFound' });
+
+      return;
+    }
+
+    res.json({ billsDeletedCount });
   } catch (err: unknown) {
     console.log(err);
 

@@ -24,7 +24,11 @@ export async function insertBillTagsHelper(
     return true;
   } catch (err: unknown) {
     console.log(err);
-    await logUnexpectedError({ err, req, helperName: insertBillTagsHelper.name });
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: insertBillTagsHelper.name,
+    });
 
     return false;
   }
@@ -60,7 +64,6 @@ export async function handleBillTagsReconciliationHelper(
         err: null,
         req,
         helperName: handleBillTagsReconciliationHelper.name,
-        description: 'Failed to insert bill_tags rows.',
       });
     }
 

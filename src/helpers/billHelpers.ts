@@ -35,6 +35,16 @@ export async function getCollectionDetailsForNewBillHelper(
     );
 
     const collectionDetails = collectionRows[0] as CollectionDetails | undefined;
+
+    if (!collectionDetails) {
+      await logUnexpectedError({
+        err: null,
+        req,
+        helperName: getCollectionDetailsForNewBillHelper.name,
+        description: 'Failed to fetch collection details.',
+      });
+    }
+
     return collectionDetails || null;
   } catch (err: unknown) {
     console.log(err);

@@ -9,6 +9,7 @@ import {
 } from '../helpers/billTagHelpers';
 import { MAX_BILLS_COUNT } from '../util/constants/collectionConstants';
 import { setCollectionUpdatedOnTimestampHelper } from '../helpers/collectionHelpers';
+import { getCollectionDetailsForNewBillHelper } from '../helpers/billHelpers';
 
 export async function createBillService(
   executor: PoolConnection,
@@ -57,7 +58,10 @@ export async function createBillService(
       { collectionId, accountId }
     );
 
-    const collectionDetails = collectionRows[0] as CollectionDetails | undefined;
+    const collectionDetails = await getCollectionDetailsForNewBillHelper(executor, req, {
+      accountId,
+      collectionId,
+    });
 
     if (!collectionDetails) {
       res.status(500).json({ message: 'Internal server error.' });

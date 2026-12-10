@@ -1,5 +1,8 @@
 import cron from 'node-cron';
-import { deleteUnverifiedAccountsCronJob } from './accountCronJobs';
+import {
+  deleteStaleAccountVerificationRequestsCronJob,
+  deleteUnverifiedAccountsCronJob,
+} from './accountCronJobs';
 
 export function initCronJobs(): void {
   // every minute
@@ -7,6 +10,7 @@ export function initCronJobs(): void {
     const currentTimestamp: number = Date.now();
 
     await deleteUnverifiedAccountsCronJob(currentTimestamp);
+    await deleteStaleAccountVerificationRequestsCronJob(currentTimestamp);
   });
 
   console.log('CRON jobs started.');

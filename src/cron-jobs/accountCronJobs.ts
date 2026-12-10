@@ -15,3 +15,19 @@ export async function deleteUnverifiedAccountsCronJob(currentTimestamp: number):
     console.log(err);
   }
 }
+
+export async function deleteStaleAccountVerificationRequestsCronJob(
+  currentTimestamp: number
+): Promise<void> {
+  try {
+    await dbPool.execute(
+      `DELETE FROM
+        account_verification
+      WHERE
+        expiry_timestamp <= ?;`,
+      [currentTimestamp]
+    );
+  } catch (err: unknown) {
+    console.log(err);
+  }
+}

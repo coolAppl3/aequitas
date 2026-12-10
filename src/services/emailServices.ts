@@ -1,3 +1,4 @@
+import { logUnexpectedError } from '../logs/errorLogger';
 import accountVerificationEmailTemplate, {
   AccountVerificationEmailTemplate,
 } from '../util/email/emailTemplates/accountVerificationTemplate';
@@ -19,6 +20,11 @@ async function sendEmailService({ to, subject, html }: SendEmailServiceType): Pr
     });
   } catch (err: unknown) {
     console.log(err);
+    await logUnexpectedError({
+      err,
+      serviceName: sendEmailService.name,
+      description: 'Failed to send email.',
+    });
   }
 }
 

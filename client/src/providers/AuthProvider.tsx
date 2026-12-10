@@ -1,16 +1,37 @@
 import { JSX } from 'react/jsx-runtime';
 import AuthContext, { AuthContextType, AuthStatus } from '../contexts/AuthContext';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { validateAuthSessionService } from '../services/authServices';
+import { CanceledError } from 'axios';
 
 type AuthProviderProps = {
   children: ReactNode;
 };
 
 export default function AuthProvider({ children }: AuthProviderProps): JSX.Element {
-  // temporarily set like this - should be 'loading'
-  const [authStatus, setAuthStatus] = useState<AuthStatus>('unauthenticated');
+  const [authStatus, setAuthStatus] = useState<AuthStatus>('loading');
 
-  // TODO: continue implementation
+  useEffect(() => {
+    const abortController: AbortController = new AbortController();
+
+    const validateAuthSession = async () => {
+      try {
+        const { isValidAuthSession } = (
+          await validateAuthSessionService(abortController.signal)
+        ).data;
+        isValidAuthSession ? setAuthStatus('authenticated') : setAuthStatus('unauthenticated');
+      } catch (err: unknown) {
+        if (err instanceof CanceledError) {
+          return;
+        }
+
+        setAuthStatus('unauthenticated');
+      }
+    };
+
+    validateAuthSession();
+    return () => abortController.abort();
+  }, []);
 
   const contextValue: AuthContextType = useMemo(
     () => ({ authStatus, setAuthStatus }),

@@ -161,7 +161,7 @@ export async function updateCollectionTitleService(
     const collectionDetails = collectionRows[0] as CollectionDetails | undefined;
 
     if (!collectionDetails) {
-      res.status(404).json({ message: 'Collection not found.', reason: 'notFound' });
+      res.status(404).json({ message: 'Collection not found.', reason: 'collectionNotFound' });
       return false;
     }
 
@@ -250,7 +250,7 @@ export async function updateCollectionCurrencyCodeService(
     const collectionDetails = collectionRows[0] as CollectionDetails | undefined;
 
     if (!collectionDetails) {
-      res.status(404).json({ message: 'Collection not found.', reason: 'notFound' });
+      res.status(404).json({ message: 'Collection not found.', reason: 'collectionNotFound' });
       return false;
     }
 

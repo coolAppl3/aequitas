@@ -285,7 +285,7 @@ billsRouter.delete('/', async (req: Request, res: Response) => {
   const billId: number = +(req.query.billId || 0);
 
   if (!Number.isInteger(collectionId) || collectionId === 0) {
-    res.status(400).json({ message: 'Invalid bill ID.', reason: 'invalidBillId' });
+    res.status(400).json({ message: 'Invalid collection ID.', reason: 'invalidCollectionId' });
     return;
   }
 

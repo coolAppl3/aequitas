@@ -344,3 +344,56 @@ export async function deleteBillService(
     return false;
   }
 }
+
+export async function deleteAllBillsService(
+  executor: Pool,
+  req: Request,
+  res: Response,
+  data: {
+    accountId: number;
+    collectionId: number;
+  }
+): Promise<number | null> {
+  const { accountId, collectionId } = data;
+
+  try {
+    const [resultSeyHeader] = await executor.execute<ResultSetHeader>(
+      `DELETE FROM
+        bills
+      WHERE
+        collection_id = ? AND
+        account_id = ?;`,
+      [collectionId, accountId]
+    );
+
+    const billsDeletedCount: number = resultSeyHeader.affectedRows;
+
+    await setCollectionUpdatedOnTimestampHelper(executor, req, {
+      collectionId,
+      updatedOnTimestamp: Date.now(),
+    });
+
+    return billsDeletedCount;
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: deleteBillService.name,
+        description: 'Attempted to send two responses.',
+      });
+      return null;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err,
+      req,
+      serviceName: deleteBillService.name,
+    });
+
+    return null;
+  }
+}

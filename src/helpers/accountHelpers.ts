@@ -211,11 +211,9 @@ export async function handleIncorrectPasswordHelper(
   const { accountId, failedSignInAttempts } = data;
 
   try {
-    const incremented: boolean = await incrementFailedSignInAttemptsHelper(
+    const incremented: boolean = await incrementFailedSignInAttemptsHelper(executor, req, {
       accountId,
-      executor,
-      req
-    );
+    });
     const hasBeenLocked: boolean =
       failedSignInAttempts + 1 >= ACCOUNT_FAILED_SIGN_IN_LIMIT && incremented;
 
@@ -253,10 +251,14 @@ export async function handleIncorrectPasswordHelper(
 }
 
 export async function incrementFailedSignInAttemptsHelper(
-  accountId: number,
   executor: Pool | PoolConnection,
-  req: Request
+  req: Request,
+  data: {
+    accountId: number;
+  }
 ): Promise<boolean> {
+  const { accountId } = data;
+
   try {
     const [resultSetHeader] = await executor.execute<ResultSetHeader>(
       `UPDATE

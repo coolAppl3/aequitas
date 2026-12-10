@@ -6,6 +6,9 @@ import express, { Application } from 'express';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { accountsRouter } from './routers/accountsRouter';
+import { collectionsRouter } from './routers/collectionsRouter';
+import { authenticator } from './middleware/authenticator';
+import { billsRouter } from './routers/billsRouter';
 
 export const app: Application = express();
 
@@ -23,7 +26,7 @@ if (process.env.NODE_ENV?.toLowerCase() === 'development') {
           return callback(null, false);
         }
 
-        if (/^http:\/\/192\.168\.0\.\d{2}:(3000|5000)$/.test(origin)) {
+        if (/^http:\/\/192\.168\.1\.\d{2}:(3000|5000)$/.test(origin)) {
           return callback(null, true);
         }
 
@@ -48,8 +51,13 @@ app.use(express.static(path.join(__dirname, '../client/dist')));
 
 // rate limiter
 
+// authenticator
+app.use('/api/', authenticator);
+
 // routes
 app.use('/api/accounts', accountsRouter);
+app.use('/api/collections', collectionsRouter);
+app.use('/api/bills', billsRouter);
 
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/dist/index.html'));

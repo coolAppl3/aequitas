@@ -5,7 +5,7 @@ import { dbPool } from '../db/db';
 import { RowDataPacket } from 'mysql2/promise';
 import { logUnexpectedError } from '../logs/errorLogger';
 
-const manualAuthenticationEndpoints: Set<string> = new Set(); // empty for now
+const manualAuthenticationEndpoints: Set<string> = new Set(['/auth/session']);
 const nonAuthEndpoints: Set<string> = new Set([
   '/accounts/signUp',
   '/accounts/verification/continue',

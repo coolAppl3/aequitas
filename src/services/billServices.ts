@@ -104,8 +104,8 @@ export async function createBillService(
       ]
     );
 
-    const itemId: number = resultSetHeader.insertId;
-    const sanitizedTags: [number, string][] = sanitizeBillTags(tags, itemId);
+    const billId: number = resultSetHeader.insertId;
+    const sanitizedTags: [number, string][] = sanitizeBillTags(tags, billId);
 
     const tagsInserted: boolean =
       sanitizedTags.length === 0
@@ -125,7 +125,7 @@ export async function createBillService(
       return null;
     }
 
-    return itemId;
+    return billId;
   } catch (err: unknown) {
     console.log(err);
 

@@ -116,19 +116,19 @@ billsRouter.post('/', async (req: Request, res: Response) => {
     await connection.beginTransaction();
 
     const createdOnTimestamp: number = Date.now();
-    const itemId: number | null = await createBillService(connection, req, res, {
+    const billId: number | null = await createBillService(connection, req, res, {
       accountId,
       createdOnTimestamp,
       ...requestData,
     });
 
-    if (!itemId) {
+    if (!billId) {
       await connection.rollback();
       return;
     }
 
     await connection.commit();
-    res.status(201).json({ itemId, createdOnTimestamp });
+    res.status(201).json({ billId, createdOnTimestamp });
   } catch (err: unknown) {
     console.log(err);
     await connection?.rollback();

@@ -1,6 +1,6 @@
 import { JSX, useEffect } from 'react';
 import { Location, Outlet, useLocation } from 'react-router-dom';
-import Providers from './Providers';
+import CommonProviders from './CommonProviders';
 
 export default function App(): JSX.Element {
   const { pathname }: Location = useLocation();
@@ -9,8 +9,8 @@ export default function App(): JSX.Element {
   }, [pathname]);
 
   return (
-    <Providers>
+    <CommonProviders>
       <Outlet />
-    </Providers>
+    </CommonProviders>
   );
 }

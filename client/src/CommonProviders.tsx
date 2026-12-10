@@ -4,6 +4,6 @@ type ProvidersProps = {
   children: ReactNode;
 };
 
-export default function Providers({ children }: ProvidersProps): JSX.Element {
+export default function CommonProviders({ children }: ProvidersProps): JSX.Element {
   return <>{children}</>;
 }

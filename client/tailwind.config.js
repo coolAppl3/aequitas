@@ -5,12 +5,10 @@ module.exports = {
     extend: {
       colors: {
         dark: '#121014',
-        light: '#FFFFFF',
-        primary: '#FFFFFF',
-        secondary: '#E3CBF6',
-        title: '#121014',
-        description: '#2F2B31',
-        cta: '#A1D321',
+        light: '#F3EBD0',
+        primary: '#F3EBD0',
+        secondary: '#2F4A3A',
+        cta: '#FF7F5A',
         'light-gray': 'rgba(200, 200, 200, 0.25)',
         overlay: 'rgba(30, 30, 30, 0.8)',
         danger: '#f87171',

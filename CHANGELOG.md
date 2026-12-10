@@ -1,5 +1,70 @@
 # Changelog
 
+## [0.0.2] (2025-12-10)
+
+### Features
+
+- Added the following tables:
+  - `currencies`.
+  - `collections`.
+  - `bills`.
+  - `bill_tags`.
+- Added the following routers:
+  - `collectionsRouter`.
+  - `billsRouter`.
+- Added the following endpoints:
+  - POST `collections`.
+  - PATCH `collections/title`.
+  - PATCH `collections/currency`.
+  - POST `bills`.
+  - PATCH `bills`.
+  - DELETE `bills`.
+  - DELETE `bills/all/:collectionId`.
+- Added the following services:
+  - `createCollectionService()`.
+  - `updateCollectionTitleService()`.
+  - `updateCollectionCurrencyCodeService()`.
+  - `createBillService()`.
+  - `updateBillService()`.
+  - `deleteBillService()`.
+  - `deleteAllBillsService()`.
+- Added the following helpers:
+  - `verifyParticipantUuidHelper()`.
+  - `insertBillTagsHelper()`.
+  - `setCollectionUpdatedOnTimestampHelper()`.
+  - `handleBillTagsReconciliationHelper()`.
+- Added the following constants:
+  - `MAX_COLLECTIONS_COUNT`.
+  - `BILL_TAGS_COUNT_LIMIT`.
+  - `MAX_BILL_AMOUNT`.
+  - `MAX_BILLS_COUNT`.
+- Added the following utility functions:
+  - `isValidCurrencyCode()`.
+  - `isValidCollectionTitle()`.
+  - `isValidParticipantDetails()`.
+  - `sanitizeBillTags() and isValidBillTagName()`.
+  - `isValidBillTitle()`.
+- Added `currencies.csv` file and inserted the currencies within into the currencies table.
+- Added `authenticator`to handle authentication for all applicable endpoints.
+- Added `handleAuthenticatorFailure()`.
+
+
+### Changes
+
+- Updated the CORS policy for local development purposes.
+
+
+### Bug Fixes
+
+- Fixed minor inconsistencies with `isValidUuid()` and `isValidHexCode()`.
+
+
+### Code Refactoring
+
+- ADded line breaks between table column definitions and constraints for better readability in `initDb()`.
+- Refactored `incrementFailedSignInAttemptsHelper()` for consistency.
+
+
 ## [0.0.1] (2025-11-26)
 
 ### Features

@@ -1,7 +1,6 @@
 import express, { Router, Request, Response } from 'express';
 import { PoolConnection } from 'mysql2/promise';
 import bcrypt from 'bcrypt';
-import { getRequestCookie } from '../util/cookieUtils';
 import { undefinedValuesDetected } from '../util/validation/requestValidation';
 import {
   isValidDateOfBirthTimestamp,
@@ -40,14 +39,6 @@ import { createAuthSessionHelper } from '../helpers/authHelpers';
 export const accountsRouter: Router = express.Router();
 
 accountsRouter.post('/signUp', async (req: Request, res: Response) => {
-  const isSignedIn: boolean = getRequestCookie(req, 'authSessionId') !== null;
-  if (isSignedIn) {
-    res
-      .status(403)
-      .json({ message: 'You must sign out before proceeding.', reason: 'signedIn' });
-    return;
-  }
-
   type RequestData = {
     dateOfBirthTimestamp: number;
     email: string;
@@ -187,14 +178,6 @@ accountsRouter.post('/signUp', async (req: Request, res: Response) => {
 });
 
 accountsRouter.post('/verification/continue', async (req: Request, res: Response) => {
-  const isSignedIn: boolean = getRequestCookie(req, 'authSessionId') !== null;
-  if (isSignedIn) {
-    res
-      .status(403)
-      .json({ message: 'You must sign out before proceeding.', reason: 'signedIn' });
-    return;
-  }
-
   type RequestData = {
     email: string;
   };
@@ -245,14 +228,6 @@ accountsRouter.post('/verification/continue', async (req: Request, res: Response
 });
 
 accountsRouter.patch('/verification/resendEmail', async (req: Request, res: Response) => {
-  const isSignedIn: boolean = getRequestCookie(req, 'authSessionId') !== null;
-  if (isSignedIn) {
-    res
-      .status(403)
-      .json({ message: 'You must sign out before proceeding.', reason: 'signedIn' });
-    return;
-  }
-
   type RequestData = {
     publicAccountId: string;
   };
@@ -348,14 +323,6 @@ accountsRouter.patch('/verification/resendEmail', async (req: Request, res: Resp
 });
 
 accountsRouter.patch('/verification/confirm', async (req: Request, res: Response) => {
-  const isSignedIn: boolean = getRequestCookie(req, 'authSessionId') !== null;
-  if (isSignedIn) {
-    res
-      .status(403)
-      .json({ message: 'You must sign out before proceeding.', reason: 'signedIn' });
-    return;
-  }
-
   type RequestData = {
     publicAccountId: string;
     verificationToken: string;
@@ -466,14 +433,6 @@ accountsRouter.patch('/verification/confirm', async (req: Request, res: Response
 });
 
 accountsRouter.post('/signIn', async (req: Request, res: Response) => {
-  const isSignedIn: boolean = getRequestCookie(req, 'authSessionId') !== null;
-  if (isSignedIn) {
-    res
-      .status(403)
-      .json({ message: 'You must sign out before proceeding.', reason: 'signedIn' });
-    return;
-  }
-
   type RequestData = {
     email: string;
     password: string;

@@ -71,6 +71,7 @@ export async function checkEmailOrUsernameTakenService(
       await logUnexpectedError({
         err,
         req,
+        serviceName: checkEmailOrUsernameTakenService.name,
         description: 'Attempted to send two responses.',
       });
       return true;
@@ -146,6 +147,7 @@ export async function createAccountService(
       await logUnexpectedError({
         err,
         req,
+        serviceName: createAccountService.name,
         description: 'Attempted to send two responses.',
       });
       return null;
@@ -212,6 +214,7 @@ export async function createAccountVerificationRequestService(
       await logUnexpectedError({
         err,
         req,
+        serviceName: createAccountVerificationRequestService.name,
         description: 'Attempted to send two responses.',
       });
       return false;
@@ -281,6 +284,7 @@ export async function continueAccountVerificationRequestService(
       await logUnexpectedError({
         err,
         req,
+        serviceName: continueAccountVerificationRequestService.name,
         description: 'Attempted to send two responses.',
       });
       return null;

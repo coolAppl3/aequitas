@@ -4,6 +4,7 @@ import './index.css';
 import { BrowserRouter } from 'react-router-dom';
 import HistoryProvider from './providers/HistoryProvider';
 import AuthProvider from './providers/AuthProvider';
+import Router from './router/Router';
 
 const root: HTMLDivElement | null = document.querySelector('#root');
 
@@ -13,7 +14,7 @@ root &&
       <BrowserRouter>
         <HistoryProvider>
           <AuthProvider>
-            <></>
+            <Router />
           </AuthProvider>
         </HistoryProvider>
       </BrowserRouter>

@@ -133,6 +133,48 @@ export async function createAuthSessionHelper(
   }
 }
 
+export async function destroyAuthSessionHelper(
+  executor: Pool,
+  req: Request,
+  data: {
+    authSessionId: string;
+  }
+): Promise<boolean> {
+  const { authSessionId } = data;
+
+  try {
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `DELETE FROM
+        auth_sessions
+      WHERE
+        session_id = ?;`,
+      [authSessionId]
+    );
+
+    const authSessionDeleted: boolean = resultSetHeader.affectedRows === 0;
+
+    if (authSessionDeleted) {
+      await logUnexpectedError({
+        err: null,
+        req,
+        helperName: destroyAuthSessionHelper.name,
+        description: 'Failed to delete auth_session.',
+      });
+    }
+    return authSessionDeleted;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err: null,
+      req,
+      helperName: destroyAuthSessionHelper.name,
+    });
+
+    return false;
+  }
+}
+
 export async function purgeAuthSessionsHelper(
   executor: Pool,
   req: Request,

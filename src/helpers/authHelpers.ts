@@ -166,7 +166,7 @@ export async function destroyAuthSessionHelper(
     console.log(err);
 
     await logUnexpectedError({
-      err: null,
+      err,
       req,
       helperName: destroyAuthSessionHelper.name,
     });
@@ -202,5 +202,58 @@ export async function purgeAuthSessionsHelper(
       req,
       helperName: purgeAuthSessionsHelper.name,
     });
+  }
+}
+
+export async function extendAuthSessionHelper(
+  executor: Pool,
+  req: Request,
+  data: {
+    authSessionId: string;
+    expiryTimestamp: number;
+  }
+): Promise<string | null> {
+  const { authSessionId, expiryTimestamp } = data;
+
+  try {
+    const newAuthSessionId: string = generateCryptoUuid();
+    const newExpiryTimestamp: number = expiryTimestamp + dayMilliseconds;
+
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `UPDATE
+        auth_sessions
+      SET
+        session_id = ?,
+        expiry_timestamp = ?,
+        extensions_count = extensions_count + 1
+      WHERE
+        session_id = ?;`,
+      [newAuthSessionId, newExpiryTimestamp, authSessionId]
+    );
+
+    const authSessionExtended: boolean = resultSetHeader.affectedRows > 0;
+
+    if (!authSessionExtended) {
+      await logUnexpectedError({
+        err: null,
+        req,
+        helperName: extendAuthSessionHelper.name,
+        description: 'Failed to update extend auth_session.',
+      });
+
+      return null;
+    }
+
+    return newAuthSessionId;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: extendAuthSessionHelper.name,
+    });
+
+    return null;
   }
 }

@@ -1,9 +1,10 @@
 import { JSX, ReactNode } from 'react';
+import ToastMessageProvider from './providers/ToastMessageProvider';
 
 type ProvidersProps = {
   children: ReactNode;
 };
 
 export default function CommonProviders({ children }: ProvidersProps): JSX.Element {
-  return <>{children}</>;
+  return <ToastMessageProvider>{children}</ToastMessageProvider>;
 }

@@ -4,7 +4,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        dark: '#121014',
+        dark: '#100E04',
         light: '#F3EBD0',
         primary: '#F3EBD0',
         secondary: '#2F4A3A',
@@ -52,7 +52,7 @@ module.exports = {
       animation: {
         pulse: 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         spin: 'spin 350ms infinite linear forwards',
-        'slide-up': 'slide-up 2000ms forwards',
+        'slide-up': 'slide-up 2000ms ease-in-out forwards',
       },
     },
 

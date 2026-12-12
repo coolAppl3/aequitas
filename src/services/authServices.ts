@@ -1,4 +1,4 @@
-import { Pool, RowDataPacket } from 'mysql2/promise';
+import { Pool, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { logUnexpectedError } from '../logs/errorLogger';
 import { Request, Response } from 'express';
 import { removeRequestCookie, setResponseCookie } from '../util/cookieUtils';
@@ -88,5 +88,43 @@ export async function validateAuthSessionService(
     });
 
     res.json({ isValidAuthSession: false });
+  }
+}
+
+export async function signOutService(
+  executor: Pool,
+  req: Request,
+  data: {
+    authSessionId: string;
+  }
+): Promise<void> {
+  const { authSessionId } = data;
+
+  try {
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `DELETE FROM
+        auth_sessions
+      WHERE
+        session_id = ?;`,
+      [authSessionId]
+    );
+
+    const authSessionDeleted: boolean = resultSetHeader.affectedRows > 0;
+    if (!authSessionDeleted) {
+      await logUnexpectedError({
+        err: null,
+        req,
+        serviceName: signOutService.name,
+        description: 'Failed to delete auth session.',
+      });
+    }
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err: null,
+      req,
+      serviceName: signOutService.name,
+    });
   }
 }

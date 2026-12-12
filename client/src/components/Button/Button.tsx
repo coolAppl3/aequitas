@@ -20,7 +20,7 @@ export default function Button({
       type={isSubmitBtn ? 'submit' : 'button'}
       disabled={disabled}
       onClick={onClick}
-      className={`block min-w-fit py-1 px-[2.4rem] font-bold text-base text-center leading-[2.2rem] rounded border-1 transition-[filter] ease-out ${
+      className={`block min-w-fit py-1 px-[2.4rem] font-bold text-base text-center leading-[2.2rem] rounded border-1 transition-all ease-in-out active:scale-95 ${
         className || ''
       } ${disabled ? 'opacity-25 cursor-default hover:brightness-100' : 'cursor-pointer hover:brightness-75'}`}
     >

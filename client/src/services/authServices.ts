@@ -10,3 +10,7 @@ export function validateAuthSessionService(
 ): Promise<AxiosResponse<ValidateAuthSessionServiceData>> {
   return axiosInstance.get('/auth/session', { signal: abortSignal });
 }
+
+export function signOutService(): Promise<AxiosResponse> {
+  return axiosInstance.delete('/auth/session');
+}

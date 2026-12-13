@@ -4,6 +4,7 @@ type ButtonProps = {
   children: ReactNode;
   className?: string;
   title?: string;
+  ariaLabel?: string;
   disabled?: boolean;
   isSubmitBtn?: boolean;
   onClick?: MouseEventHandler<HTMLButtonElement>;
@@ -13,6 +14,7 @@ export default function Button({
   children,
   className,
   title,
+  ariaLabel,
   disabled = false,
   isSubmitBtn = false,
   onClick,
@@ -22,6 +24,7 @@ export default function Button({
       type={isSubmitBtn ? 'submit' : 'button'}
       disabled={disabled}
       title={title}
+      aria-label={ariaLabel}
       onClick={onClick}
       className={`block min-w-fit py-1 px-[2.4rem] font-bold text-base text-center leading-[2.2rem] rounded border-1 transition-all ease-in-out active:scale-95 ${
         className || ''

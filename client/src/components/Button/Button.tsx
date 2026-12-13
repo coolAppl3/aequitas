@@ -3,6 +3,7 @@ import { JSX, MouseEventHandler, ReactNode } from 'react';
 type ButtonProps = {
   children: ReactNode;
   className?: string;
+  title?: string;
   disabled?: boolean;
   isSubmitBtn?: boolean;
   onClick?: MouseEventHandler<HTMLButtonElement>;
@@ -11,6 +12,7 @@ type ButtonProps = {
 export default function Button({
   children,
   className,
+  title,
   disabled = false,
   isSubmitBtn = false,
   onClick,
@@ -19,6 +21,7 @@ export default function Button({
     <button
       type={isSubmitBtn ? 'submit' : 'button'}
       disabled={disabled}
+      title={title}
       onClick={onClick}
       className={`block min-w-fit py-1 px-[2.4rem] font-bold text-base text-center leading-[2.2rem] rounded border-1 transition-all ease-in-out active:scale-95 ${
         className || ''

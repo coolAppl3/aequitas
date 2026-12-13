@@ -7,6 +7,7 @@ import { AuthStatus } from '../contexts/AuthContext';
 import useHistory from '../hooks/useHistory';
 import { useEffect } from 'react';
 import LoadingSkeleton from '../components/LoadingSkeleton/LoadingSkeleton';
+import NotFound from '../pages/NotFound/NotFound';
 
 type RouteDetails = {
   path: string;
@@ -21,7 +22,10 @@ const nonAuthOnlyRoutes: RouteDetails[] = [
   // TODO: continue implementation
 ];
 
-const publicRoutes: RouteDetails[] = [{ path: '/home', element: <Home /> }];
+const publicRoutes: RouteDetails[] = [
+  { path: '/home', element: <Home /> },
+  { path: '*', element: <NotFound /> },
+];
 
 export default function Router(): JSX.Element {
   const { authStatus } = useAuth();

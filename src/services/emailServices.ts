@@ -1,15 +1,16 @@
+import { logUnexpectedError } from '../logs/errorLogger';
 import accountVerificationEmailTemplate, {
   AccountVerificationEmailTemplate,
 } from '../util/email/emailTemplates/accountVerificationTemplate';
 import { emailTransporter } from '../util/email/emailTransporter';
 
-type SendEmailService = {
+type SendEmailServiceType = {
   to: string;
   subject: string;
   html: string;
 };
 
-async function sendEmailService({ to, subject, html }: SendEmailService): Promise<void> {
+async function sendEmailService({ to, subject, html }: SendEmailServiceType): Promise<void> {
   try {
     await emailTransporter.sendMail({
       from: `Aequitas <${process.env.TRANSPORTER_USER}>`,
@@ -19,6 +20,11 @@ async function sendEmailService({ to, subject, html }: SendEmailService): Promis
     });
   } catch (err: unknown) {
     console.log(err);
+    await logUnexpectedError({
+      err,
+      serviceName: sendEmailService.name,
+      description: 'Failed to send email.',
+    });
   }
 }
 

@@ -9,6 +9,7 @@ import { accountsRouter } from './routers/accountsRouter';
 import { collectionsRouter } from './routers/collectionsRouter';
 import { authenticator } from './middleware/authenticator';
 import { billsRouter } from './routers/billsRouter';
+import { authRouter } from './routers/authRouter';
 
 export const app: Application = express();
 
@@ -56,6 +57,7 @@ app.use('/api/', authenticator);
 
 // routes
 app.use('/api/accounts', accountsRouter);
+app.use('/api/auth', authRouter);
 app.use('/api/collections', collectionsRouter);
 app.use('/api/bills', billsRouter);
 

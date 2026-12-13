@@ -1,5 +1,70 @@
 # Changelog
 
+## [0.0.3] (2025-12-13)
+
+### Features
+
+- Added `authRouter` with the following endpoints:
+  - GET `auth/session`.
+  - DELETE `auth/session`.
+- Added `auth/session` to `manualAuthenticationEndpoints` in `authenticator`.
+- Added `axiosInstance`.
+- Added the following services on both the back and front ends:
+  - `validateAuthSessionService()`.
+  - `signOutService()`.
+- Added the following helpers:
+  - `getCollectionDetailsForNewBillHelper()`.
+  - `destroyAuthSessionHelper()`.
+  - `extendAuthSessionHelper()`.
+- Added error logging to `sendEmailService()`.
+- Added `initCronJobs()` and the following cron jobs:
+  - `deleteUnverifiedAccountsCronJob()`.
+  - `deleteStaleAccountVerificationRequestsCronJob()`.
+- Added `HistoryContext`, `HistoryProvider`, and `useHistory` custom hook.
+- Added `AuthProvider`, `AuthContext`, and `useAuth` custom hook.
+- Added `ToastMessageContext`, `ToastMessageProvider`, and `useToastMessage` custom hook.
+- Added `SignOutContext`, `SignOutProvider`, and `useSignOut` custom hook.
+- Added `ConfirmModalContext`, `ConfirmModalProvider`, and `useConfirmModal` custom hook.
+- Added `InfoModalContext`, `InfoModalProvider`, and `useInfoModal` custom hook.
+- Added `Home` page component.
+- Added stub for `LoadingSkeleton` component.
+- Added the following components:
+  - `Router`.
+  - `ToastMessage`.
+  - `Container`.
+  - `Button`.
+  - `ConfirmModal`.
+  - `InfoModal`.
+  - `TopNavbarAccountMenu`.
+  - `TopNavbarButtons`.
+  - `TopNavbar`.
+- Added the following SVG icons:
+  - `MenuIcon`.
+  - `CrossIcon`.
+  - `PersonIcon`.
+  - `SignOutIcon`.
+
+
+### Changes
+
+- Changed color pallette and approach to color balance and overall theme.
+- Renamed `Providers` to `CommonProviders`.
+- Updated logo, favicons, and web manifest to match new theme.
+- Changed `danger` color and removed `danger-popup` color.
+- Changed default `font-weight` to 500 and removed `text-secondary` from *.
+
+  
+### Improvements
+
+- Improved consistency for how errors are logged in relation to the logic behind services and helpers.
+- Improved `slide-up` animation.
+
+
+### Code Refactoring
+
+- Renamed `SendEmailService` type to `SendEmailServiceType`.
+
+
 ## [0.0.2] (2025-12-10)
 
 ### Features

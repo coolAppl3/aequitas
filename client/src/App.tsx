@@ -1,6 +1,7 @@
 import { JSX, useEffect } from 'react';
 import { Location, Outlet, useLocation } from 'react-router-dom';
-import Providers from './Providers';
+import CommonProviders from './CommonProviders';
+import TopNavbar from './components/TopNavbar/TopNavbar';
 
 export default function App(): JSX.Element {
   const { pathname }: Location = useLocation();
@@ -9,8 +10,9 @@ export default function App(): JSX.Element {
   }, [pathname]);
 
   return (
-    <Providers>
+    <CommonProviders>
+      <TopNavbar />
       <Outlet />
-    </Providers>
+    </CommonProviders>
   );
 }

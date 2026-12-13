@@ -155,7 +155,11 @@ export async function createAccountService(
 
     if (!isSqlError(err)) {
       res.status(500).json({ message: 'Internal server error.' });
-      await logUnexpectedError({ err, req });
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: createAccountService.name,
+      });
 
       return null;
     }

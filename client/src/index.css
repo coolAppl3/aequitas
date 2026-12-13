@@ -51,7 +51,7 @@
 
   html {
     font-size: 62.5%;
-    @apply font-main font-normal leading-[1.4] touch-manipulation bg-dark;
+    @apply font-main font-medium leading-[1.4] touch-manipulation bg-primary;
   }
 
   body {
@@ -78,7 +78,7 @@
 
 @layer components {
   .spinner {
-    @apply rounded-[100%] border-[6px] border-solid border-description/25 border-l-cta animate-spin;
+    @apply rounded-[100%] border-[6px] border-solid border-secondary/25 border-l-cta animate-spin;
   }
 
   .link {
@@ -115,24 +115,24 @@
   }
 
   .context-menu-btn {
-    @apply block w-full bg-dark p-1 text-title text-sm font-medium text-start text-nowrap transition-[filter] hover:brightness-75 cursor-pointer;
+    @apply block w-full bg-dark p-1 text-sm font-medium text-start text-nowrap transition-[filter] hover:brightness-75 cursor-pointer;
 
     &.danger {
-      @apply !text-danger last:border-t-1 last:border-t-description/50;
+      @apply !text-danger last:border-t-1 last:border-t-secondary/50;
     }
   }
 
   article {
     h2 {
-      @apply text-title text-2xl font-medium mb-[4px];
+      @apply text-2xl font-medium mb-[4px];
     }
 
     h3 {
-      @apply text-title text-xl font-medium mb-1 mt-3;
+      @apply text-xl font-medium mb-1 mt-3;
     }
 
     h4 {
-      @apply text-title mb-1;
+      @apply mb-1;
     }
 
     p {

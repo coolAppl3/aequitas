@@ -4,19 +4,16 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        dark: '#121014',
-        light: '#FFFFFF',
-        primary: '#FFFFFF',
-        secondary: '#E3CBF6',
-        title: '#121014',
-        description: '#2F2B31',
-        cta: '#A1D321',
+        dark: '#100E04',
+        light: '#F3EBD0',
+        primary: '#F3EBD0',
+        secondary: '#2F4A3A',
+        cta: '#FF7F5A',
         'light-gray': 'rgba(200, 200, 200, 0.25)',
         overlay: 'rgba(30, 30, 30, 0.8)',
-        danger: '#f87171',
+        danger: '#F52929',
         success: '#3ACF5D',
         edit: '#0062CC',
-        'danger-popup': '#F98A8A',
       },
 
       borderWidth: {
@@ -54,7 +51,7 @@ module.exports = {
       animation: {
         pulse: 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         spin: 'spin 350ms infinite linear forwards',
-        'slide-up': 'slide-up 2000ms forwards',
+        'slide-up': 'slide-up 2000ms ease-in-out forwards',
       },
     },
 

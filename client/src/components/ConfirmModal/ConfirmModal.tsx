@@ -55,13 +55,13 @@ export default function ConfirmModal({
           isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
         }`}
       >
-        {title && <h4 className='font-bold overflow-hidden'>{title}</h4>}
+        {title && <h4 className='font-bold'>{title}</h4>}
 
         {description &&
           description.split('\n').map((descriptionLine: string, index: number) => (
             <p
               key={index}
-              className='text-sm overflow-hidden'
+              className='text-sm'
             >
               {descriptionLine}
             </p>

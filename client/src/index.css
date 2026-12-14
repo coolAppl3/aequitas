@@ -86,8 +86,18 @@
   }
 
   .h-available {
-    min-height: calc(100vh - 6rem);
-    min-height: calc(100svh - 6rem);
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .h-available {
+    min-height: 100vh;
+    min-height: 100svh;
+
+    @media (min-width: 831px) {
+      min-height: calc(100vh - 6rem);
+      min-height: calc(100svh - 6rem);
+    }
   }
 
   .hero {

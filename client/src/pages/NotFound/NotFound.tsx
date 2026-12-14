@@ -16,9 +16,9 @@ export default function NotFound(): JSX.Element {
         metaDescription='Page not found. Click to go back.'
       />
 
-      <main className='py-4 h-available flex justify-center items-center bg-primary'>
+      <main className='py-4 h-available flex justify-center items-center basic-after-definitions after:bg-primary after:brightness-90'>
         <Container>
-          <div className='py-3 px-2 bg-dark rounded-sm shadow-simple max-w-[36rem] mx-auto'>
+          <div className='py-3 px-2 bg-primary rounded-sm shadow-simple max-w-[36rem] mx-auto'>
             <InstructionCard
               title='Page not found.'
               description={`Double-check the link you've entered and try again.`}

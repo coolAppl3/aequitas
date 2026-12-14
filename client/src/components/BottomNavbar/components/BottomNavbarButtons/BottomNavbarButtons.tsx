@@ -2,7 +2,7 @@ import { JSX } from 'react/jsx-runtime';
 import useAuth from '../../../../hooks/useAuth';
 import { NavLink } from 'react-router-dom';
 import SignInIcon from '../../../../assets/svg/SignInIcon.svg?react';
-import BottomNavbarAccountMenu from '../BottomNavbarAccountMenu/BottomNavbarAccountMenu';
+import NavbarAccountMenu from '../../../NavbarAccountMenu/NavbarAccountMenu';
 
 export default function BottomNavbarButtons(): JSX.Element {
   const { authStatus } = useAuth();
@@ -11,9 +11,8 @@ export default function BottomNavbarButtons(): JSX.Element {
     return <div></div>;
   }
 
-  if (authStatus === 'authenticated') {
-    return <BottomNavbarAccountMenu />;
-    return <></>;
+  if (authStatus === 'unauthenticated') {
+    return <NavbarAccountMenu type='bottom' />;
   }
 
   return (

@@ -2,7 +2,7 @@ import { JSX } from 'react/jsx-runtime';
 import useAuth from '../../../../hooks/useAuth';
 import { NavigateFunction, useLocation, useNavigate } from 'react-router-dom';
 import Button from '../../../Button/Button';
-import TopNavbarAccountMenu from '../TopNavbarAccountMenu/TopNavbarAccountMenu';
+import NavbarAccountMenu from '../../../NavbarAccountMenu/NavbarAccountMenu';
 
 export default function TopNavbarButtons(): JSX.Element {
   const { authStatus } = useAuth();
@@ -13,8 +13,8 @@ export default function TopNavbarButtons(): JSX.Element {
     return <></>;
   }
 
-  if (authStatus === 'authenticated') {
-    return <TopNavbarAccountMenu />;
+  if (authStatus === 'unauthenticated') {
+    return <NavbarAccountMenu type='top' />;
   }
 
   return (

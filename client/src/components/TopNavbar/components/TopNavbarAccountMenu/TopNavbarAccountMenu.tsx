@@ -3,12 +3,12 @@ import MenuIcon from '../../../../assets/svg/MenuIcon.svg?react';
 import PersonIcon from '../../../../assets/svg/PersonIcon.svg?react';
 import SignOutIcon from '../../../../assets/svg/SignOutIcon.svg?react';
 import CrossIcon from '../../../../assets/svg/CrossIcon.svg?react';
-import Button from '../../../Button/Button';
 import { useState } from 'react';
 import { NavigateFunction, useNavigate } from 'react-router-dom';
-import useConfirmModal from '../../../../hooks/useConfirmModal';
 import useSignOut from '../../../../hooks/useSignOut';
 import { SignOutFunction } from '../../../../contexts/SignOutContext';
+import useConfirmModal from '../../../../hooks/useConfirmModal';
+import Button from '../../../Button/Button';
 
 export default function TopNavbarAccountMenu(): JSX.Element {
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -18,9 +18,9 @@ export default function TopNavbarAccountMenu(): JSX.Element {
   const signOut: SignOutFunction = useSignOut();
 
   return (
-    <div className='relative hidden md:block'>
+    <div className='relative'>
       <Button
-        className='p-1! border-2 border-light rounded-full relative'
+        className='relative p-1! border-2 border-light rounded-full'
         title={isOpen ? 'Close menu' : 'Open menu'}
         ariaLabel={isOpen ? 'Close account menu' : 'Open account menu'}
         onClick={() => setIsOpen(isOpen ? false : true)}
@@ -32,7 +32,10 @@ export default function TopNavbarAccountMenu(): JSX.Element {
         className={`p-1! border-0! border-dark bg-dark rounded-full absolute z-0 top-0 left-0 duration-150 ${isOpen ? 'scale-100 opacity-100 -translate-x-6' : 'scale-50 opacity-0'}`}
         title='My account'
         ariaLabel='My account'
-        onClick={() => navigate('/account')}
+        onClick={() => {
+          setIsOpen(false);
+          navigate('/account');
+        }}
       >
         <PersonIcon className='w-[1.6rem] h-[1.6rem] text-light' />
       </Button>
@@ -41,7 +44,10 @@ export default function TopNavbarAccountMenu(): JSX.Element {
         className={`p-1! border-0! border-dark bg-dark rounded-full absolute z-0 top-0 left-0 duration-250 ${isOpen ? 'scale-100 opacity-100 -translate-x-[42.43px] translate-y-[42.43px]' : 'scale-50 opacity-0'}`}
         title='New collection'
         ariaLabel='New collection'
-        onClick={() => navigate('/new-collection')}
+        onClick={() => {
+          setIsOpen(false);
+          navigate('/new-collection');
+        }}
       >
         <CrossIcon className='w-[1.6rem] h-[1.6rem] text-light' />
       </Button>

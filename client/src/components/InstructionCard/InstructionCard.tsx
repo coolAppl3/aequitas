@@ -17,7 +17,7 @@ export default function InstructionCard({
   onClick,
 }: InstructionCardProps): JSX.Element {
   return (
-    <div className='grid gap-1 overflow-hidden text-light'>
+    <div className='grid gap-1 overflow-hidden text-secondary'>
       <h4 className='font-bold'>{title}</h4>
 
       {description.split('\n').map((descriptionLine: string, index: number) => (
@@ -30,7 +30,7 @@ export default function InstructionCard({
       ))}
 
       <Button
-        className='bg-cta border-cta text-dark w-full mt-1'
+        className='bg-secondary border-secondary text-light w-full mt-1'
         disabled={btnDisabled}
         onClick={onClick}
       >

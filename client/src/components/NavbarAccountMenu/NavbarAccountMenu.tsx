@@ -36,7 +36,10 @@ export default function NavbarAccountMenu({ type }: NavbarAccountMenuProps): JSX
         className={`p-1! border-0! border-dark bg-dark rounded-full absolute z-0 top-0 left-0 duration-150 ${isOpen ? `scale-100 opacity-100 ${type === 'top' ? '-translate-x-6' : '-translate-y-5 translate-x-4'}` : 'scale-50 opacity-0'}`}
         title='My account'
         ariaLabel='My account'
-        onClick={() => navigate('/account')}
+        onClick={() => {
+          setIsOpen(false);
+          navigate('/account');
+        }}
       >
         <PersonIcon className='w-[1.6rem] h-[1.6rem] text-light' />
       </Button>
@@ -45,7 +48,10 @@ export default function NavbarAccountMenu({ type }: NavbarAccountMenuProps): JSX
         className={`p-1! border-0! border-dark bg-dark rounded-full absolute z-0 top-0 left-0 duration-250 ${isOpen ? `scale-100 opacity-100 ${type === 'top' ? '-translate-x-[42.43px] translate-y-[42.43px]' : '-translate-y-5'}` : 'scale-50 opacity-0'}`}
         title='New collection'
         ariaLabel='New collection'
-        onClick={() => navigate('/new-collection')}
+        onClick={() => {
+          setIsOpen(false);
+          navigate('/new-collection');
+        }}
       >
         <CrossIcon className='w-[1.6rem] h-[1.6rem] text-light' />
       </Button>

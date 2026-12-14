@@ -8,6 +8,8 @@ import useHistory from '../hooks/useHistory';
 import { useEffect } from 'react';
 import LoadingSkeleton from '../components/LoadingSkeleton/LoadingSkeleton';
 import NotFound from '../pages/NotFound/NotFound';
+import CalendarProvider from '../providers/CalendarProvider';
+import SignUp from '../pages/SignUp/SignUp';
 
 type RouteDetails = {
   path: string;
@@ -19,7 +21,14 @@ const authOnlyRoutes: RouteDetails[] = [
 ];
 
 const nonAuthOnlyRoutes: RouteDetails[] = [
-  // TODO: continue implementation
+  {
+    path: '/sign-up',
+    element: (
+      <CalendarProvider>
+        <SignUp />
+      </CalendarProvider>
+    ),
+  },
 ];
 
 const publicRoutes: RouteDetails[] = [

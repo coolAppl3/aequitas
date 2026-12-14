@@ -8,7 +8,7 @@ export default function TopNavbar(): JSX.Element {
   const { pathname }: Location = useLocation();
 
   return (
-    <nav className='sticky top-0 left-0 w-full h-6 bg-secondary border-b-1 border-b-cta/40 text-title z-15'>
+    <nav className='hidden md:block sticky top-0 left-0 w-full h-6 bg-secondary border-b-1 border-b-cta/40 text-title z-15'>
       <Container className='flex justify-between items-center'>
         <Link
           to='/home'

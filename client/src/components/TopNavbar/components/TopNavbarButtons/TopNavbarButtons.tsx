@@ -18,7 +18,7 @@ export default function TopNavbarButtons(): JSX.Element {
   }
 
   return (
-    <div className='hidden md:flex justify-center items-end gap-1'>
+    <div className='flex justify-center items-end gap-1'>
       {pathname === '/sign-in' || (
         <Button
           className='bg-secondary border-light text-light'

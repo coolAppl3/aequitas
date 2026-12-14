@@ -22,7 +22,7 @@ export default function NavbarAccountMenu({ type }: NavbarAccountMenuProps): JSX
   const signOut: SignOutFunction = useSignOut();
 
   return (
-    <div className={`relative ${type === 'top' ? 'hidden md:block' : 'm-auto'}`}>
+    <div className={`relative ${type === 'top' ? '' : 'm-auto'}`}>
       <Button
         className={`relative p-1! ${type === 'top' ? 'border-2 border-light rounded-full' : 'border-0!'}`}
         title={isOpen ? 'Close menu' : 'Open menu'}

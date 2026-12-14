@@ -13,7 +13,7 @@ export default function TopNavbarButtons(): JSX.Element {
     return <></>;
   }
 
-  if (authStatus === 'unauthenticated') {
+  if (authStatus === 'authenticated') {
     return <NavbarAccountMenu type='top' />;
   }
 

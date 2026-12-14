@@ -11,7 +11,7 @@ export default function BottomNavbarButtons(): JSX.Element {
     return <div></div>;
   }
 
-  if (authStatus === 'unauthenticated') {
+  if (authStatus === 'authenticated') {
     return <NavbarAccountMenu type='bottom' />;
   }
 

@@ -44,7 +44,7 @@ export default function DefaultFormGroup({
         onChange={onChange}
         ref={ref}
         className={`w-full h-4 p-1 rounded border-1 focus:border-cta outline-0 font-medium md:text-sm transition-colors ${
-          errorMessage ? 'border-danger input-error' : 'border-secondary'
+          errorMessage ? 'border-danger animate-shake' : 'border-secondary'
         }`}
       />
 

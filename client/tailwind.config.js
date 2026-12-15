@@ -46,12 +46,20 @@ module.exports = {
             transform: 'translate3d(0, 3rem, 0)',
           },
         },
+        shake: {
+          '0%': { transform: 'translateX(0)' },
+          '25%': { transform: 'translateX(-6px)' },
+          '50%': { transform: 'translateX(6px)' },
+          '75%': { transform: 'translateX(-6px)' },
+          '100%': { transform: 'translateX(0)' },
+        },
       },
 
       animation: {
         pulse: 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         spin: 'spin 350ms infinite linear forwards',
         'slide-up': 'slide-up 2000ms ease-in-out forwards',
+        shake: 'shake 300ms ease-in-out',
       },
     },
 

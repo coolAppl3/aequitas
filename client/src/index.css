@@ -127,29 +127,6 @@
     @apply relative after:absolute after:top-0 after:left-0 after:w-full after:h-full;
   }
 
-  @keyframes shake {
-    0%,
-    100% {
-      transform: translateX(0);
-    }
-
-    25% {
-      transform: translateX(-6px);
-    }
-
-    50% {
-      transform: translateX(6px);
-    }
-
-    75% {
-      transform: translateX(-6px);
-    }
-  }
-
-  input:not(:focus).shake {
-    animation: shake 0.3s ease-in-out;
-  }
-
   .context-menu-btn {
     @apply block w-full bg-dark p-1 text-sm font-medium text-start text-nowrap transition-[filter] hover:brightness-75 cursor-pointer;
 
@@ -182,5 +159,9 @@
         @apply !list-item;
       }
     }
+  }
+
+  input.animate-shake:focus {
+    animation: none !important;
   }
 }

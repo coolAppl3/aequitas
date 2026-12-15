@@ -41,3 +41,21 @@ export function validateNewPassword(value: string): string | null {
 
   return null;
 }
+
+export function validatePassword(value: string): string | null {
+  // meant for sign in attempts - doesn't over-validate
+
+  if (value === '') {
+    return 'Password required.';
+  }
+
+  if (/\s/.test(value)) {
+    return 'Password must not contain any whitespace.';
+  }
+
+  if (value.length > 40) {
+    return 'Password must not exceed 40 characters.';
+  }
+
+  return null;
+}

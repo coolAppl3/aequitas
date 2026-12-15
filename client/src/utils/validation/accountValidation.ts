@@ -15,3 +15,29 @@ export function validateEmail(value: string): string | null {
 
   return null;
 }
+
+export function validateNewPassword(value: string): string | null {
+  if (value === '') {
+    return 'A valid password is required.';
+  }
+
+  if (/\s/.test(value)) {
+    return 'Password must not contain any whitespace.';
+  }
+
+  if (value.length < 8) {
+    return 'Password must at least contain 8 characters.';
+  }
+
+  if (value.length > 40) {
+    return 'Password must not exceed 40 characters.';
+  }
+
+  const regex: RegExp = /^[A-Za-z0-9_.!#$&]{8,40}$/;
+
+  if (!regex.test(value)) {
+    return 'Only English letters, numbers, and the following symbols are allowed: `_`, `.`, `!`, `#`, `$`, `&`.';
+  }
+
+  return null;
+}

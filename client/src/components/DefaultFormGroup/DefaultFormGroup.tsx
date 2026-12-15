@@ -29,7 +29,7 @@ export default function DefaultFormGroup({
     >
       <label
         htmlFor={id}
-        className='text-sm font-bold'
+        className='text-sm'
       >
         {label}
       </label>

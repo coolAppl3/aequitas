@@ -53,7 +53,7 @@ module.exports = {
           '75%': { transform: 'translateX(-6px)' },
           '100%': { transform: 'translateX(0)' },
         },
-        'pop-in': {
+        'pop-out': {
           '0%': { transform: 'scale(1)' },
           '50%': { transform: 'scale(1.2)' },
           '100%': { transform: 'scale(1)' },
@@ -65,7 +65,7 @@ module.exports = {
         spin: 'spin 350ms infinite linear forwards',
         'slide-up': 'slide-up 2000ms ease-in-out forwards',
         shake: 'shake 300ms ease-in-out',
-        'pop-in': 'pop-in 150ms ease-in-out',
+        'pop-out': 'pop-out 150ms ease-in-out',
       },
     },
 

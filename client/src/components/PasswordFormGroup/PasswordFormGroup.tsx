@@ -61,9 +61,9 @@ export default function PasswordFormGroup({
           className='absolute right-0 top-0 bottom-0 my-auto cursor-pointer p-1 transition-all text-secondary hover:text-cta'
         >
           {isPasswordType ? (
-            <EyeShutIcon className='w-2 h-2 animate-pop-in' />
+            <EyeShutIcon className='w-2 h-2 animate-pop-out' />
           ) : (
-            <EyeIcon className='w-2 h-2 animate-pop-in' />
+            <EyeIcon className='w-2 h-2 animate-pop-out' />
           )}
         </button>
       </div>

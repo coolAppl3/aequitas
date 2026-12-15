@@ -1,8 +1,17 @@
 import { JSX } from 'react/jsx-runtime';
 import Head from '../../components/Head/Head';
 import Container from '../../components/Container/Container';
+import { useReducer } from 'react';
+import signUpFormValidationReducer, {
+  initialSignUpFormValidationState,
+} from './signUpFormValidationReducer';
 
 export default function SignUp(): JSX.Element {
+  const [{ formData, formErrors }, dispatch] = useReducer(
+    signUpFormValidationReducer,
+    initialSignUpFormValidationState
+  );
+
   return (
     <>
       <Head

@@ -1,3 +1,5 @@
+import { containsInvalidWhitespace } from '../globalUtils';
+
 export function validateEmail(value: string): string | null {
   if (value === '') {
     return 'A valid email is required.';
@@ -81,6 +83,31 @@ export function validateUsername(value: string): string | null {
 
   if (!regex.test(value)) {
     return 'Only English letters, numbers, and the following symbols are allowed: `_`, `.`.';
+  }
+
+  return null;
+}
+
+export function validateDisplayName(value: string): string | null {
+  if (value === '') {
+    return 'A valid display name is required.';
+  }
+
+  if (value !== value.trim()) {
+    return 'Display name must not contain leading or trailing whitespace.';
+  }
+
+  if (containsInvalidWhitespace(value)) {
+    return 'Display name must not contain consecutive whitespaces.';
+  }
+
+  if (value.length > 40) {
+    return 'Display name must not exceed 40 characters.';
+  }
+
+  const regex: RegExp = /^(?=.{1,40}$)(?!.*  )[A-Za-z]+(?: [A-Za-z]+)*$/;
+  if (!regex.test(value)) {
+    return 'Only English letters and non-consecutive whitespaces are allowed.';
   }
 
   return null;

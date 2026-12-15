@@ -153,7 +153,7 @@ export default function signUpFormValidationReducer(
     return updatedState;
   }
 
-  if (name === 'password') {
+  if (name === 'confirmPassword') {
     const { password } = state.formData;
 
     const updatedState: SignUpFormValidationState = {

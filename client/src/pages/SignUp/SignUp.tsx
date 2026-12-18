@@ -67,8 +67,8 @@ export default function SignUp(): JSX.Element {
         await signUpService({ dateOfBirthTimestamp, email, username, displayName, password })
       ).data;
 
-      displayToastMessage('Signed up.', 'success');
-      navigate(`/verification/${publicAccountId}`);
+      navigate(`/sign-up/verification?publicAccountId=${publicAccountId}`);
+      displayToastMessage('Account created.', 'success');
     } catch (err: unknown) {
       console.log(err);
       const { isHandled, status, errMessage, errReason } = handleApiError(err);

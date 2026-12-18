@@ -109,7 +109,7 @@ export default function BottomNavbar(): JSX.Element {
             </NavLink>
 
             <div
-              className={`bg-overlay/40 rounded-pill absolute top-0 left-0 h-full z-0 transition-transform ease-in-out ${pathname === '/' || pathname === '/home' ? 'col-span-1 w-1/5' : 'col-span-2 w-2/5 right-0'} ${pathname === '/sign-in' ? 'translate-x-1/2' : ''} ${pathname === '/sign-up' ? 'translate-x-[150%]' : ''}`}
+              className={`bg-overlay/40 rounded-pill absolute top-0 left-0 h-full z-0 transition-transform ease-in-out ${pathname === '/sign-in' || pathname === '/sign-up' ? 'col=span-2 w-2/5' : 'col-span-1 w-1/5'} ${pathname === '/sign-in' ? 'translate-x-1/2' : ''} ${pathname === '/sign-up' ? 'translate-x-[150%]' : ''}`}
             ></div>
           </>
         )}

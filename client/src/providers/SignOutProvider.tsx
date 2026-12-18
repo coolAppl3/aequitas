@@ -24,10 +24,10 @@ export default function SignOutProvider({ children }: SignOutProviderProps): JSX
       await signOutService();
       setAuthStatus('unauthenticated');
 
-      displayToastMessage('Signed out', 'success');
+      displayToastMessage('Signed out.', 'success');
     } catch (err: unknown) {
       console.log(err);
-      displayToastMessage('Failed to sign out', 'error');
+      displayToastMessage('Failed to sign out.', 'error');
     }
   }, [authStatus, displayToastMessage, setAuthStatus]);
 

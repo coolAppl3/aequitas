@@ -67,7 +67,7 @@ export default function SignUp(): JSX.Element {
         await signUpService({ dateOfBirthTimestamp, email, username, displayName, password })
       ).data;
 
-      navigate(`/sign-up/verification?publicAccountId=${publicAccountId}`);
+      navigate(`/sign-up/verification/${publicAccountId}`);
       displayToastMessage('Account created.', 'success');
     } catch (err: unknown) {
       console.log(err);

@@ -41,7 +41,7 @@ export default function ContinueAccountVerification(): JSX.Element {
     try {
       const { publicAccountId } = (await continueAccountVerificationService({ email })).data;
 
-      navigate(`/sign-up/verification?publicAccountId=${publicAccountId}`);
+      navigate(`/sign-up/verification/${publicAccountId}`);
       displayToastMessage('Verification request found.', 'success');
     } catch (err: unknown) {
       console.log(err);

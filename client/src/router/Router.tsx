@@ -11,6 +11,7 @@ import NotFound from '../pages/NotFound/NotFound';
 import CalendarProvider from '../providers/CalendarProvider';
 import SignUp from '../pages/SignUp/SignUp';
 import ContinueAccountVerification from '../pages/ContinueAccountVerification/ContinueAccountVerification';
+import AccountVerification from '../pages/AccountVerification/AccountVerification';
 
 type RouteDetails = {
   path: string;
@@ -30,7 +31,8 @@ const nonAuthOnlyRoutes: RouteDetails[] = [
       </CalendarProvider>
     ),
   },
-  { path: '/sign-up/verification', element: <ContinueAccountVerification /> },
+  { path: '/sign-up/verification/continue', element: <ContinueAccountVerification /> },
+  { path: '/sign-up/verification/:publicAccountId', element: <AccountVerification /> },
 ];
 
 const publicRoutes: RouteDetails[] = [

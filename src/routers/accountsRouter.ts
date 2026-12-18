@@ -21,7 +21,12 @@ import {
   FindAccountVerificationRequestServiceReturnType,
   signInService,
 } from '../services/accountServices';
-import { generateCryptoUuid, isValidUuid } from '../util/randomGenerator';
+import {
+  generateCryptoUuid,
+  generateHexCode,
+  isValidHexCode,
+  isValidUuid,
+} from '../util/randomGenerator';
 import { HASHING_ROUNDS } from '../util/constants/authConstants';
 import { sendAccountVerificationEmailService } from '../services/emailServices';
 import {
@@ -135,12 +140,12 @@ accountsRouter.post('/signUp', async (req: Request, res: Response) => {
       return;
     }
 
-    const verificationToken: string = generateCryptoUuid();
+    const verificationCode: string = generateHexCode();
     const accountVerificationRequestCreated: boolean =
       await createAccountVerificationRequestService(connection, req, res, {
         accountId,
         currentTimestamp,
-        verificationToken,
+        verificationCode,
       });
 
     if (!accountVerificationRequestCreated) {
@@ -155,7 +160,7 @@ accountsRouter.post('/signUp', async (req: Request, res: Response) => {
       to: email,
       displayName,
       publicAccountId,
-      verificationToken,
+      verificationCode,
     });
   } catch (err: unknown) {
     console.log(err);
@@ -265,7 +270,7 @@ accountsRouter.patch('/verification/resendEmail', async (req: Request, res: Resp
       email,
       displayName,
       verificationRequestId,
-      verificationToken,
+      verificationCode,
       verificationEmailsSent,
     } = verificationRequestData;
 
@@ -298,9 +303,9 @@ accountsRouter.patch('/verification/resendEmail', async (req: Request, res: Resp
 
     await sendAccountVerificationEmailService({
       to: email,
-      displayName: displayName,
-      publicAccountId: publicAccountId,
-      verificationToken: verificationToken,
+      displayName,
+      publicAccountId,
+      verificationCode,
     });
   } catch (err: unknown) {
     console.log(err);
@@ -325,28 +330,28 @@ accountsRouter.patch('/verification/resendEmail', async (req: Request, res: Resp
 accountsRouter.patch('/verification/confirm', async (req: Request, res: Response) => {
   type RequestData = {
     publicAccountId: string;
-    verificationToken: string;
+    verificationCode: string;
   };
 
   const requestData: RequestData = req.body;
 
-  const expectedKeys: string[] = ['publicAccountId', 'verificationToken'];
+  const expectedKeys: string[] = ['publicAccountId', 'verificationCode'];
   if (undefinedValuesDetected(requestData, expectedKeys)) {
     res.status(400).json({ message: 'Invalid request data.' });
     return;
   }
 
-  const { publicAccountId, verificationToken } = requestData;
+  const { publicAccountId, verificationCode } = requestData;
 
   if (!isValidUuid(publicAccountId)) {
     res.status(400).json({ message: 'Invalid account ID.', reason: 'invalidPublicAccountId' });
     return;
   }
 
-  if (!isValidUuid(verificationToken)) {
+  if (!isValidHexCode(verificationCode)) {
     res
       .status(400)
-      .json({ message: 'Invalid verification token.', reason: 'invalidVerificationToken' });
+      .json({ message: 'Invalid verification code.', reason: 'invalidVerificationCode' });
     return;
   }
 
@@ -367,7 +372,7 @@ accountsRouter.patch('/verification/confirm', async (req: Request, res: Response
     const { accountId, verificationRequestId, failedVerificationAttempts } =
       verificationRequestData;
 
-    if (verificationToken !== verificationRequestData.verificationToken) {
+    if (verificationCode !== verificationRequestData.verificationCode) {
       await connection.rollback();
 
       const isFinalFailedAttempt: boolean =
@@ -376,8 +381,8 @@ accountsRouter.patch('/verification/confirm', async (req: Request, res: Response
         await deleteAccountHelper(dbPool, req, { accountId });
 
         res.status(401).json({
-          message: 'Incorrect verification token.',
-          reason: 'incorrectVerificationToken_deleted',
+          message: 'Incorrect verification code.',
+          reason: 'incorrectVerificationCode_deleted',
         });
 
         return;
@@ -389,8 +394,8 @@ accountsRouter.patch('/verification/confirm', async (req: Request, res: Response
       });
 
       res.status(401).json({
-        message: 'Incorrect verification token.',
-        reason: 'incorrectVerificationToken',
+        message: 'Incorrect verification code.',
+        reason: 'incorrectVerificationCode',
       });
 
       return;

@@ -12,6 +12,15 @@ export function isValidUuid(value: any): boolean {
   return regex.test(value);
 }
 
+export function isValidHexCode(value: any): boolean {
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  const regex: RegExp = /^[A-F0-9]{8}$/;
+  return regex.test(value);
+}
+
 export function containsInvalidWhitespace(str: string): boolean {
   return /^\s|\s$|\s{2,}/.test(str);
 }

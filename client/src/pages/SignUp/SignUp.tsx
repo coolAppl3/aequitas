@@ -263,7 +263,7 @@ export default function SignUp(): JSX.Element {
               <p>
                 Trying to verify your account?{' '}
                 <Link
-                  to='/sign-up/verification'
+                  to='/sign-up/verification/continue'
                   className='link'
                 >
                   Continue your account verification

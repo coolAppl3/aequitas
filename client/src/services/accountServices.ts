@@ -30,5 +30,5 @@ type ContinueAccountVerificationServiceData = {
 export function continueAccountVerificationService(
   body: ContinueAccountVerificationServicePayload
 ): Promise<AxiosResponse<ContinueAccountVerificationServiceData>> {
-  return axiosInstance.post('/verification/continue', body);
+  return axiosInstance.post('/accounts/verification/continue', body);
 }

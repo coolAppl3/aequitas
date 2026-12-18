@@ -49,15 +49,16 @@ export default function SignUp(): JSX.Element {
   async function handleSubmit(e: SubmitEvent): Promise<void> {
     e.preventDefault();
 
-    if (isSubmitting || !allFieldsValid()) {
-      return;
-    }
-
-    if (!dateOfBirthTimestamp) {
+    if (isSubmitting) {
       return;
     }
 
     setIsSubmitting(true);
+
+    if (!allFieldsValid() || !dateOfBirthTimestamp) {
+      setIsSubmitting(false);
+      return;
+    }
 
     const { email, username, displayName, password } = formData;
 

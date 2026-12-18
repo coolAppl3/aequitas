@@ -10,6 +10,7 @@ import LoadingSkeleton from '../components/LoadingSkeleton/LoadingSkeleton';
 import NotFound from '../pages/NotFound/NotFound';
 import CalendarProvider from '../providers/CalendarProvider';
 import SignUp from '../pages/SignUp/SignUp';
+import ContinueAccountVerification from '../pages/ContinueAccountVerification/ContinueAccountVerification';
 
 type RouteDetails = {
   path: string;
@@ -29,6 +30,7 @@ const nonAuthOnlyRoutes: RouteDetails[] = [
       </CalendarProvider>
     ),
   },
+  { path: '/sign-up/verification', element: <ContinueAccountVerification /> },
 ];
 
 const publicRoutes: RouteDetails[] = [

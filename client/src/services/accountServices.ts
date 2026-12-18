@@ -18,3 +18,17 @@ export function signUpService(
 ): Promise<AxiosResponse<SignUpServiceData>> {
   return axiosInstance.post('/accounts/signUp', body);
 }
+
+type ContinueAccountVerificationServicePayload = {
+  email: string;
+};
+
+type ContinueAccountVerificationServiceData = {
+  publicAccountId: string;
+};
+
+export function continueAccountVerificationService(
+  body: ContinueAccountVerificationServicePayload
+): Promise<AxiosResponse<ContinueAccountVerificationServiceData>> {
+  return axiosInstance.post('/verification/continue', body);
+}

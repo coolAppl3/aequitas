@@ -70,8 +70,8 @@ export default function ContinueAccountVerification(): JSX.Element {
   return (
     <>
       <Head
-        title='Account Verification - Aequitas'
-        metaDescription='Page not found. Click to go back.'
+        title='Find Verification Request - Aequitas'
+        metaDescription='Find your account verification request.'
       />
 
       <main className='py-4 h-available flex justify-center items-center'>
@@ -79,7 +79,7 @@ export default function ContinueAccountVerification(): JSX.Element {
           <div className='py-3 px-2 overflow-hidden basic-after-definitions after:bg-primary after:brightness-105 rounded-sm shadow-simple max-w-[36rem] mx-auto grid gap-2'>
             <header className='text-sm'>
               <h1 className='text-secondary text-xl 3xs:text-2xl font-bold mb-2'>
-                Account Verification
+                Find Verification request
               </h1>
 
               <p className='mb-1'>Enter the email you used for signing up below.</p>

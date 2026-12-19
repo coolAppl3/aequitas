@@ -62,7 +62,9 @@ export default function ContinueAccountVerification(): JSX.Element {
 
   function allFieldsValid(): boolean {
     const newEmailErrorMessage: string | null = validateEmail(emailValue);
+
     setEmailErrorMessage(newEmailErrorMessage);
+    newEmailErrorMessage && displayToastMessage(newEmailErrorMessage, 'error');
 
     return newEmailErrorMessage === null;
   }

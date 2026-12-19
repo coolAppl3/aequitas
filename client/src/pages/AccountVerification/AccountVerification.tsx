@@ -24,6 +24,7 @@ export default function AccountVerification(): JSX.Element {
   >(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isResendingEmail, setIsResendingEmail] = useState<boolean>(false);
+  const [emailsSentCount, setEmailsSentCount] = useState<number>(1);
   const [emailResentTimestamp, setEmailResentTimestamp] = useState<number>(0);
 
   const { publicAccountId } = useParams();
@@ -133,6 +134,11 @@ export default function AccountVerification(): JSX.Element {
       return;
     }
 
+    if (emailsSentCount >= 3) {
+      displayToastMessage('Sent verification emails limit reached.', 'error');
+      return;
+    }
+
     if (Date.now() - emailResentTimestamp < minuteMilliseconds) {
       displayToastMessage('Must wait a minute before resending.', 'success');
       return;
@@ -141,9 +147,13 @@ export default function AccountVerification(): JSX.Element {
     setIsResendingEmail(true);
 
     try {
-      await resendAccountVerificationEmailService({ publicAccountId });
+      const { verificationEmailsSent } = (
+        await resendAccountVerificationEmailService({ publicAccountId })
+      ).data;
 
+      setEmailsSentCount(verificationEmailsSent);
       setEmailResentTimestamp(Date.now());
+
       displayToastMessage('Email resent.', 'success');
     } catch (err: unknown) {
       console.log(err);
@@ -184,7 +194,10 @@ export default function AccountVerification(): JSX.Element {
   function allFieldsValid(): boolean {
     const newVerificationCodeErrorMessage: string | null =
       validateVerificationCode(verificationCodeValue);
+
     setVerificationCodeErrorMessage(newVerificationCodeErrorMessage);
+    newVerificationCodeErrorMessage &&
+      displayToastMessage(newVerificationCodeErrorMessage, 'error');
 
     return newVerificationCodeErrorMessage === null;
   }

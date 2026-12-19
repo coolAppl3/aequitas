@@ -299,7 +299,7 @@ accountsRouter.patch('/verification/resendEmail', async (req: Request, res: Resp
     }
 
     await connection.commit();
-    res.json({});
+    res.json({ verificationEmailsSent: verificationEmailsSent + 1 });
 
     await sendAccountVerificationEmailService({
       to: email,

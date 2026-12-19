@@ -37,13 +37,9 @@ type ResendAccountVerificationEmailServicePayload = {
   publicAccountId: string;
 };
 
-type ResendAccountVerificationEmailServiceData = {
-  authSessionCreated: boolean;
-};
-
 export function resendAccountVerificationEmailService(
   body: ResendAccountVerificationEmailServicePayload
-): Promise<AxiosResponse<ResendAccountVerificationEmailServiceData>> {
+): Promise<AxiosResponse> {
   return axiosInstance.patch('/accounts/verification/resendEmail', body);
 }
 

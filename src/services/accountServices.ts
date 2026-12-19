@@ -378,7 +378,7 @@ export async function findAccountVerificationRequestService(
 
     if (accountDetails.is_verified) {
       res
-        .status(409)
+        .status(404)
         .json({ message: 'Verification request not found.', reason: 'accountNotFound' });
       return null;
     }

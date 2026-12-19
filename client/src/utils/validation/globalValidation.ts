@@ -12,6 +12,28 @@ export function isValidUuid(value: any): boolean {
   return regex.test(value);
 }
 
+type ValidateCodeCodeName = 'Verification' | 'Confirmation';
+
+export function validateCode(value: string, codeName: ValidateCodeCodeName): string | null {
+  if (value === '') {
+    return `${codeName} code is required.`;
+  }
+
+  if (/\s/.test(value)) {
+    return `${codeName} code must not contain any whitespace.`;
+  }
+
+  if (value.length !== 8) {
+    return `${codeName} code must be 8 characters long.`;
+  }
+
+  if (!isValidHexCode(value)) {
+    return `Invalid ${codeName} code.`;
+  }
+
+  return null;
+}
+
 export function isValidHexCode(value: any): boolean {
   if (typeof value !== 'string') {
     return false;

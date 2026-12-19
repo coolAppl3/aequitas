@@ -32,3 +32,18 @@ export function continueAccountVerificationService(
 ): Promise<AxiosResponse<ContinueAccountVerificationServiceData>> {
   return axiosInstance.post('/accounts/verification/continue', body);
 }
+
+type ConfirmAccountVerificationServicePayload = {
+  publicAccountId: string;
+  verificationCode: string;
+};
+
+type ConfirmAccountVerificationServiceData = {
+  authSessionCreated: boolean;
+};
+
+export function confirmAccountVerificationService(
+  body: ConfirmAccountVerificationServicePayload
+): Promise<AxiosResponse<ConfirmAccountVerificationServiceData>> {
+  return axiosInstance.patch('/accounts/verification/confirm', body);
+}

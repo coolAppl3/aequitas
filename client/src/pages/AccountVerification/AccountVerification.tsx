@@ -53,7 +53,7 @@ export default function AccountVerification(): JSX.Element {
     }
   }, [publicAccountId, handleInvalidPublicAccountId]);
 
-  async function HandleSubmit(e: SubmitEvent): Promise<void> {
+  async function handleSubmit(e: SubmitEvent): Promise<void> {
     e.preventDefault();
 
     if (isSubmitting || !publicAccountId) {
@@ -74,8 +74,9 @@ export default function AccountVerification(): JSX.Element {
         await confirmAccountVerificationService({ publicAccountId, verificationCode })
       ).data;
 
-      displayToastMessage('Account verified.', 'success');
+      authSessionCreated && setAuthStatus('authenticated');
       navigate(authSessionCreated ? '/account' : '/sign-in');
+      displayToastMessage('Account verified.', 'success');
     } catch (err: unknown) {
       console.log(err);
       const { isHandled, errMessage, errReason } = handleApiError(err);
@@ -218,7 +219,7 @@ export default function AccountVerification(): JSX.Element {
             <form
               id='sign-up-form'
               className='grid grid-cols-1 gap-2'
-              onSubmit={HandleSubmit}
+              onSubmit={handleSubmit}
             >
               <DefaultFormGroup
                 id='verificationCode'

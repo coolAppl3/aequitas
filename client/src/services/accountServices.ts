@@ -33,6 +33,20 @@ export function continueAccountVerificationService(
   return axiosInstance.post('/accounts/verification/continue', body);
 }
 
+type ResendAccountVerificationEmailServicePayload = {
+  publicAccountId: string;
+};
+
+type ResendAccountVerificationEmailServiceData = {
+  authSessionCreated: boolean;
+};
+
+export function resendAccountVerificationEmailService(
+  body: ResendAccountVerificationEmailServicePayload
+): Promise<AxiosResponse<ResendAccountVerificationEmailServiceData>> {
+  return axiosInstance.patch('/accounts/verification/resendEmail', body);
+}
+
 type ConfirmAccountVerificationServicePayload = {
   publicAccountId: string;
   verificationCode: string;

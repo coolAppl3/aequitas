@@ -12,6 +12,15 @@ export function isValidUuid(value: any): boolean {
   return regex.test(value);
 }
 
+export function isValidHexCode(value: any): boolean {
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  const regex: RegExp = /^[A-F0-9]{8}$/;
+  return regex.test(value);
+}
+
 type ValidateCodeCodeName = 'Verification' | 'Confirmation';
 
 export function validateCode(value: string, codeName: ValidateCodeCodeName): string | null {
@@ -32,13 +41,4 @@ export function validateCode(value: string, codeName: ValidateCodeCodeName): str
   }
 
   return null;
-}
-
-export function isValidHexCode(value: any): boolean {
-  if (typeof value !== 'string') {
-    return false;
-  }
-
-  const regex: RegExp = /^[A-F0-9]{8}$/;
-  return regex.test(value);
 }

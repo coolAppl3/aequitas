@@ -372,7 +372,7 @@ export async function findAccountVerificationRequestService(
     if (!accountDetails || accountDetails.is_verified) {
       res
         .status(404)
-        .json({ message: 'Verification request not found.', reason: 'accountNotFound' });
+        .json({ message: 'Verification request not found.', reason: 'requestNotFound' });
       return null;
     }
 
@@ -383,7 +383,7 @@ export async function findAccountVerificationRequestService(
       await deleteAccountHelper(executor, req, { accountId: accountDetails.account_id });
       res
         .status(404)
-        .json({ message: 'Verification request not found.', reason: 'accountNotFound' });
+        .json({ message: 'Verification request not found.', reason: 'requestNotFound' });
 
       return null;
     }

@@ -369,14 +369,7 @@ export async function findAccountVerificationRequestService(
 
     const accountDetails = accountRows[0] as AccountDetails | undefined;
 
-    if (!accountDetails) {
-      res
-        .status(404)
-        .json({ message: 'Verification request not found.', reason: 'accountNotFound' });
-      return null;
-    }
-
-    if (accountDetails.is_verified) {
+    if (!accountDetails || accountDetails.is_verified) {
       res
         .status(404)
         .json({ message: 'Verification request not found.', reason: 'accountNotFound' });

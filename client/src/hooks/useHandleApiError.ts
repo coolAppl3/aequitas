@@ -19,12 +19,12 @@ export default function useHandleApiError(): HandleApiErrorFunction {
       const apiErrorData: ApiErrorData | null = getApiErrorData(err);
 
       if (!apiErrorData) {
-        displayToastMessage('Something went wrong.', 'error');
+        displayToastMessage('Something went wrong.');
         return { isHandled: true, status: 0, errMessage: 'Something went wrong.' };
       }
 
       const { status, errMessage, errReason, errResData } = apiErrorData;
-      displayToastMessage(errMessage, 'error');
+      displayToastMessage(errMessage);
 
       if (status === 500) {
         isHandled = true;

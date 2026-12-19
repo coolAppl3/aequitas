@@ -77,7 +77,7 @@ export default function AccountVerification(): JSX.Element {
 
       authSessionCreated && setAuthStatus('authenticated');
       navigate(authSessionCreated ? '/account' : '/sign-in');
-      displayToastMessage('Account verified.', 'success');
+      displayToastMessage('Account verified.');
     } catch (err: unknown) {
       console.log(err);
       const { isHandled, errMessage, errReason } = handleApiError(err);
@@ -135,12 +135,12 @@ export default function AccountVerification(): JSX.Element {
     }
 
     if (emailsSentCount >= 3) {
-      displayToastMessage('Sent verification emails limit reached.', 'error');
+      displayToastMessage('Sent verification emails limit reached.');
       return;
     }
 
     if (Date.now() - emailResentTimestamp < minuteMilliseconds) {
-      displayToastMessage('Must wait a minute before resending.', 'success');
+      displayToastMessage('Must wait a minute before resending.');
       return;
     }
 
@@ -154,7 +154,7 @@ export default function AccountVerification(): JSX.Element {
       setEmailsSentCount(verificationEmailsSent);
       setEmailResentTimestamp(Date.now());
 
-      displayToastMessage('Email resent.', 'success');
+      displayToastMessage('Email resent.');
     } catch (err: unknown) {
       console.log(err);
       const { isHandled, errMessage, errReason } = handleApiError(err);
@@ -196,8 +196,7 @@ export default function AccountVerification(): JSX.Element {
       validateVerificationCode(verificationCodeValue);
 
     setVerificationCodeErrorMessage(newVerificationCodeErrorMessage);
-    newVerificationCodeErrorMessage &&
-      displayToastMessage(newVerificationCodeErrorMessage, 'error');
+    newVerificationCodeErrorMessage && displayToastMessage(newVerificationCodeErrorMessage);
 
     return newVerificationCodeErrorMessage === null;
   }

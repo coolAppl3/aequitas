@@ -42,7 +42,7 @@ export default function ContinueAccountVerification(): JSX.Element {
       const { publicAccountId } = (await continueAccountVerificationService({ email })).data;
 
       navigate(`/sign-up/verification/${publicAccountId}`);
-      displayToastMessage('Verification request found.', 'success');
+      displayToastMessage('Verification request found.');
     } catch (err: unknown) {
       console.log(err);
       const { errMessage, errReason } = handleApiError(err);
@@ -64,7 +64,7 @@ export default function ContinueAccountVerification(): JSX.Element {
     const newEmailErrorMessage: string | null = validateEmail(emailValue);
 
     setEmailErrorMessage(newEmailErrorMessage);
-    newEmailErrorMessage && displayToastMessage(newEmailErrorMessage, 'error');
+    newEmailErrorMessage && displayToastMessage(newEmailErrorMessage);
 
     return newEmailErrorMessage === null;
   }

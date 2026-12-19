@@ -68,7 +68,7 @@ export default function SignUp(): JSX.Element {
       ).data;
 
       navigate(`/sign-up/verification/${publicAccountId}`);
-      displayToastMessage('Account created.', 'success');
+      displayToastMessage('Account created.');
     } catch (err: unknown) {
       console.log(err);
       const { isHandled, status, errMessage, errReason } = handleApiError(err);
@@ -103,19 +103,19 @@ export default function SignUp(): JSX.Element {
     );
 
     if (newDateOfBirthErrorMessage) {
-      displayToastMessage(newDateOfBirthErrorMessage, 'error');
+      displayToastMessage(newDateOfBirthErrorMessage);
       return false;
     }
 
     for (const errorMessage of Object.values(newState.formErrors)) {
       if (errorMessage) {
-        displayToastMessage(errorMessage, 'error');
+        displayToastMessage(errorMessage);
         return false;
       }
     }
 
     if (!acceptedTerms) {
-      displayToastMessage('You must accept our Terms of Service.', 'error');
+      displayToastMessage('You must accept our Terms of Service.');
       return false;
     }
 

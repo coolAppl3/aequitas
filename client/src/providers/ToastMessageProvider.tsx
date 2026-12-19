@@ -11,12 +11,10 @@ export default function ToastMessageProvider({
 }: ToastMessageProviderProps): JSX.Element {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [message, setMessage] = useState<string>('');
-  const [type, setType] = useState<'success' | 'error'>('success');
   const [popupKey, setToastKey] = useState<number>(0);
 
-  const displayToastMessage = useCallback((message: string, type: 'success' | 'error') => {
+  const displayToastMessage = useCallback((message: string) => {
     setMessage(message);
-    setType(type);
     setIsVisible(true);
     setToastKey((prev) => prev + 1);
   }, []);
@@ -29,8 +27,7 @@ export default function ToastMessageProvider({
     const timeoutId: number = setTimeout(() => {
       setIsVisible(false);
       setMessage('');
-      setType('success');
-    }, 2000);
+    }, 3000);
 
     return () => clearTimeout(timeoutId);
   });
@@ -39,14 +36,7 @@ export default function ToastMessageProvider({
     <ToastMessageContext value={displayToastMessage}>
       {children}
 
-      {isVisible && (
-        <ToastMessage
-          key={popupKey}
-          type={type}
-        >
-          {message}
-        </ToastMessage>
-      )}
+      {isVisible && <ToastMessage key={popupKey}>{message}</ToastMessage>}
     </ToastMessageContext>
   );
 }

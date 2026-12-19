@@ -83,7 +83,7 @@ export default function Calendar({ calendarMode }: CalendarProps): JSX.Element {
     const newSelectedDate: number = +e.target.textContent;
 
     if (!isValidDate(newSelectedDate)) {
-      displayToastMessage('Invalid date selected.', 'error');
+      displayToastMessage('Invalid date selected.');
       return;
     }
 

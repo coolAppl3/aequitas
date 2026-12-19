@@ -20,7 +20,3 @@ export function isValidHexCode(value: any): boolean {
   const regex: RegExp = /^[A-F0-9]{8}$/;
   return regex.test(value);
 }
-
-export function containsInvalidWhitespace(str: string): boolean {
-  return /^\s|\s$|\s{2,}/.test(str);
-}

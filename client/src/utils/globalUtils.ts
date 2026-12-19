@@ -1,3 +1,7 @@
+export function containsInvalidWhitespace(str: string): boolean {
+  return /^\s|\s$|\s{2,}/.test(str);
+}
+
 export function getDateString(timestamp: number, shortenedMonthName: boolean = false): string {
   const dateObject: Date = new Date(timestamp);
 

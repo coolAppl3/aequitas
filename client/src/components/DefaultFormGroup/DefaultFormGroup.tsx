@@ -10,6 +10,7 @@ type DefaultFormGroupProps = {
   className?: string;
   ref?: Ref<HTMLInputElement>;
   placeholder?: string;
+  maxLength?: number;
 };
 
 export default function DefaultFormGroup({
@@ -22,6 +23,7 @@ export default function DefaultFormGroup({
   className,
   ref,
   placeholder,
+  maxLength,
 }: DefaultFormGroupProps): JSX.Element {
   return (
     <div
@@ -40,6 +42,7 @@ export default function DefaultFormGroup({
         id={id}
         autoComplete={autoComplete}
         placeholder={placeholder}
+        maxLength={maxLength}
         value={value}
         onChange={onChange}
         ref={ref}

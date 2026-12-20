@@ -1,52 +1,25 @@
 import { JSX } from 'react/jsx-runtime';
 import Logo from '../../assets/svg/Logo.svg?react';
-import Container from '../Container/Container';
-import { Link, Location, NavLink, useLocation } from 'react-router-dom';
-import TopNavbarButtons from './components/TopNavbarButtons/TopNavbarButtons';
+import { Link } from 'react-router-dom';
+
+import NavbarLinks from '../NavbarLinks/NavbarLinks';
 
 export default function TopNavbar(): JSX.Element {
-  const { pathname }: Location = useLocation();
-
   return (
-    <nav className='hidden md:block sticky top-0 left-0 w-full h-6 bg-secondary border-b-1 border-b-cta/40 text-title z-15'>
-      <Container className='flex justify-between items-center'>
+    <nav className='top-navbar hidden md:block sticky top-1 left-0 right-0 mx-auto w-[calc(100%-4rem)] max-w-[1260px] mb-1 h-5 rounded-pill text-light font-medium z-15 bg-white/5 backdrop-blur-[2px] border-1 border-overlay/40 shadow-centered-tiny basic-after-definitions after:bg-overlay/40 after:rounded-pill'>
+      <div className='w-full flex justify-between items-center h-full'>
         <Link
           to='/home'
-          className='flex justify-start items-center gap-1'
+          className='flex justify-start items-center gap-1 px-[4px]'
         >
           <div className='p-1 bg-dark/80 w-fit my-auto rounded-full flex justify-center items-center border-1 border-cta'>
-            <Logo className='w-3 h-3' />
+            <Logo className='w-2 h-2' />
           </div>
-          <h2 className='font-bold text-2xl text-light'>Aequitas</h2>
+          <h2 className='font-bold text-2xl'>Aequitas</h2>
         </Link>
 
-        <div className='font-bold hidden md:flex justify-center items-center absolute w-fit h-fit left-0 right-0 mx-auto text-light'>
-          <NavLink
-            to='/home'
-            className={({ isActive }) =>
-              isActive || pathname === '/'
-                ? `mr-2 after:bg-cta/100 ${navLinkClassname}`
-                : `mr-2 ${navLinkClassname}`
-            }
-          >
-            Home
-          </NavLink>
-
-          <NavLink
-            to='/collections'
-            className={({ isActive }) =>
-              isActive ? `after:bg-cta/100 ${navLinkClassname}` : navLinkClassname
-            }
-          >
-            Collections
-          </NavLink>
-        </div>
-
-        <TopNavbarButtons />
-      </Container>
+        <NavbarLinks type='top' />
+      </div>
     </nav>
   );
 }
-
-const navLinkClassname: string =
-  'relative after:absolute after:bottom-[-2px] after:left-0 after:w-full after:h-[3px] after:rounded-pill after:bg-cta/0 hover:after:bg-cta/100 after:transition-[background]';

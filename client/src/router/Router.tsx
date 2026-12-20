@@ -7,6 +7,11 @@ import { AuthStatus } from '../contexts/AuthContext';
 import useHistory from '../hooks/useHistory';
 import { useEffect } from 'react';
 import LoadingSkeleton from '../components/LoadingSkeleton/LoadingSkeleton';
+import NotFound from '../pages/NotFound/NotFound';
+import CalendarProvider from '../providers/CalendarProvider';
+import SignUp from '../pages/SignUp/SignUp';
+import ContinueAccountVerification from '../pages/ContinueAccountVerification/ContinueAccountVerification';
+import AccountVerification from '../pages/AccountVerification/AccountVerification';
 
 type RouteDetails = {
   path: string;
@@ -18,10 +23,22 @@ const authOnlyRoutes: RouteDetails[] = [
 ];
 
 const nonAuthOnlyRoutes: RouteDetails[] = [
-  // TODO: continue implementation
+  {
+    path: '/sign-up',
+    element: (
+      <CalendarProvider>
+        <SignUp />
+      </CalendarProvider>
+    ),
+  },
+  { path: '/sign-up/verification/continue', element: <ContinueAccountVerification /> },
+  { path: '/sign-up/verification/:publicAccountId', element: <AccountVerification /> },
 ];
 
-const publicRoutes: RouteDetails[] = [{ path: '/home', element: <Home /> }];
+const publicRoutes: RouteDetails[] = [
+  { path: '/home', element: <Home /> },
+  { path: '*', element: <NotFound /> },
+];
 
 export default function Router(): JSX.Element {
   const { authStatus } = useAuth();

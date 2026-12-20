@@ -192,22 +192,22 @@ export async function createAccountVerificationRequestService(
   data: {
     accountId: number;
     currentTimestamp: number;
-    verificationToken: string;
+    verificationCode: string;
   }
 ): Promise<boolean> {
-  const { accountId, currentTimestamp, verificationToken } = data;
+  const { accountId, currentTimestamp, verificationCode } = data;
   const verificationExpiryTimestamp: number = currentTimestamp + ACCOUNT_VERIFICATION_WINDOW;
 
   try {
     await executor.execute(
       `INSERT INTO account_verification (
         account_id,
-        verification_token,
+        verification_code,
         emails_sent,
         failed_attempts,
         expiry_timestamp
       ) VALUES (${generatePlaceHolders(5)});`,
-      [accountId, verificationToken, 1, 0, verificationExpiryTimestamp]
+      [accountId, verificationCode, 1, 0, verificationExpiryTimestamp]
     );
 
     return true;
@@ -310,7 +310,7 @@ export type FindAccountVerificationRequestServiceReturnType = {
   email: string;
   displayName: string;
   verificationRequestId: number;
-  verificationToken: string;
+  verificationCode: string;
   verificationEmailsSent: number;
   failedVerificationAttempts: number;
 };
@@ -333,13 +333,13 @@ export async function findAccountVerificationRequestService(
     } & (
       | {
           verification_request_id: number;
-          verification_token: string;
+          verification_code: string;
           emails_sent: number;
           failed_attempts: number;
         }
       | {
           verification_request_id: null;
-          verification_token: null;
+          verification_code: null;
           emails_sent: null;
           failed_attempts: null;
         }
@@ -354,7 +354,7 @@ export async function findAccountVerificationRequestService(
         accounts.is_verified,
 
         account_verification.request_id AS verification_request_id,
-        account_verification.verification_token,
+        account_verification.verification_code,
         account_verification.emails_sent,
         account_verification.failed_attempts
       FROM
@@ -369,15 +369,10 @@ export async function findAccountVerificationRequestService(
 
     const accountDetails = accountRows[0] as AccountDetails | undefined;
 
-    if (!accountDetails) {
-      res.status(404).json({ message: 'Account not found.', reason: 'accountNotFound' });
-      return null;
-    }
-
-    if (accountDetails.is_verified) {
+    if (!accountDetails || accountDetails.is_verified) {
       res
-        .status(409)
-        .json({ message: 'Account is already verified.', reason: 'alreadyVerified' });
+        .status(404)
+        .json({ message: 'Verification request not found.', reason: 'requestNotFound' });
       return null;
     }
 
@@ -386,7 +381,9 @@ export async function findAccountVerificationRequestService(
       accountDetails.failed_attempts >= ACCOUNT_FAILED_ATTEMPTS_LIMIT
     ) {
       await deleteAccountHelper(executor, req, { accountId: accountDetails.account_id });
-      res.status(404).json({ message: 'Account not found.', reason: 'accountNotFound' });
+      res
+        .status(404)
+        .json({ message: 'Verification request not found.', reason: 'requestNotFound' });
 
       return null;
     }
@@ -396,7 +393,7 @@ export async function findAccountVerificationRequestService(
       email: accountDetails.email,
       displayName: accountDetails.display_name,
       verificationRequestId: accountDetails.verification_request_id,
-      verificationToken: accountDetails.verification_token,
+      verificationCode: accountDetails.verification_code,
       verificationEmailsSent: accountDetails.emails_sent,
       failedVerificationAttempts: accountDetails.failed_attempts,
     };

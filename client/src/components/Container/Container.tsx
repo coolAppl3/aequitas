@@ -7,7 +7,7 @@ type ContainerProps = {
 
 export default function Container({ children, className }: ContainerProps): JSX.Element {
   return (
-    <div className={`w-full max-w-[1200px] mx-auto px-2 h-full ${className || ''}`}>
+    <div className={`w-full max-w-[1300px] mx-auto px-2 h-full ${className || ''}`}>
       {children}
     </div>
   );

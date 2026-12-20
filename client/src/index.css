@@ -55,7 +55,7 @@
   }
 
   body {
-    @apply font-main text-base bg-primary relative mb-6 md:mb-0;
+    @apply font-main text-base bg-primary relative mb-7 md:mb-0;
   }
 
   h1,
@@ -86,32 +86,30 @@
   }
 
   .h-available {
-    min-height: calc(100vh - 12rem);
-    min-height: calc(100svh - 12rem);
-
-    @media (min-width: 831px) {
-      min-height: calc(100vh - 6rem);
-      min-height: calc(100svh - 6rem);
-    }
+    min-height: 100vh;
+    min-height: 100svh;
   }
 
-  .hero {
-    height: calc(80svh - 12rem);
-    max-height: calc(80svh - 12rem);
+  .h-available {
+    min-height: 100vh;
+    min-height: 100svh;
 
     @media (min-width: 831px) {
-      height: calc(80svh - 6rem);
-      max-height: calc(80svh - 6rem);
-    }
-
-    @media (max-height: 500px) {
-      height: fit-content;
-      max-height: fit-content;
+      min-height: calc(100vh - 7rem);
+      min-height: calc(100svh - 7rem);
     }
   }
 
   .h-line {
     @apply w-full h-[2px] bg-light-gray rounded-[5rem];
+  }
+
+  .basic-before-definitions {
+    @apply relative before:absolute before:top-0 before:left-0 before:w-full before:h-full;
+  }
+
+  .basic-after-definitions {
+    @apply relative after:absolute after:top-0 after:left-0 after:w-full after:h-full;
   }
 
   .context-menu-btn {
@@ -146,5 +144,9 @@
         @apply !list-item;
       }
     }
+  }
+
+  input.animate-shake:focus {
+    animation: none !important;
   }
 }

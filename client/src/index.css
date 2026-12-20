@@ -149,4 +149,8 @@
   input.animate-shake:focus {
     animation: none !important;
   }
+
+  .liquid-glass {
+    @apply bg-white/5 backdrop-blur-[2px] border-1 border-overlay/40 shadow-centered-tiny relative after:absolute after:top-0 after:left-0 after:w-full after:h-full after:bg-overlay/40 text-light;
+  }
 }

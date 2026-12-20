@@ -1,5 +1,86 @@
 # Changelog
 
+## [0.0.4] (2025-12-21)
+
+### Features
+
+- Added the following components:
+  - `Head`.
+  - `InstructionCard`.
+  - `NotFound`.
+  - `NavbarLinks`.
+  - `BottomNavbar`.
+  - `Calendar`.
+  - `DefaultFormGroup`.
+  - `PasswordFormGroup`.
+  - `CheckboxFormGroup`.
+- Added the following page components:
+  - `SignUp`.
+  - `ContinueAccountVerification`.
+  - `AccountVerification`.
+- Added `signUpFormValidationReducer`.
+- Added `useHandleApiError` custom hook.
+- Added `CalendarContext`, `CalendarProvider`, and `useCalendar` custom hook.
+- Added the following services:
+  - `signUpService()`.
+  - `continueAccountVerificationService()`.
+  - `confirmAccountVerificationService()`.
+  - `resendAccountVerificationEmailService()`.
+- Added an optional `maxLength` prop to `DefaultFormGroup`.
+- Added the following utility functions:
+  - `containsInvalidWhitespace()`.
+  - `validateEmail()`.
+  - `validateNewPassword()`.
+  - `validatePassword()`.
+  - `validateUsername()`.
+  - `validateDisplayName()`.
+  - `validateDateOfBirthTimestamp()`.
+  - `getDateString()`.
+  - `getApiErrorData()`.
+  - `isValidUuid()`.
+  - `isValidHexCode()`.
+  - `validateCode()`.
+- Added `globalConstants` with the following constants:
+  - `minuteMilliseconds`.
+  - `hourMilliseconds`.
+  - `dayMilliseconds`.
+- Added the following SVG icons:
+  - `MultipleCardsIcon`.
+  - `HomeIcon`.
+  - `SignInIcon`.
+  - `ChevronIcon`.
+  - `EyeIcon`.
+  - `EyeShutIcon`.
+  - `CheckIcon`.
+- Added `basic-before-definitions` and `basic-after-definitions` class definitions to simplify usage throughout the app and reduce boilerplate.
+- Added `shake`, `pop-in`, `pop-ou` animations.
+
+
+### Changes
+
+- Reworked verification process to use a verification code instead of a verification token, reworking the endpoint, email template, and relevant services, helpers, and utilities.
+- Reworked look of `InstructionCard` to better fit the app's theme.
+- Redesigned `TopNavbar`and removed its components.
+- Redesigned `ToastMessage`:
+  - Now is liquid-glass themed.
+  - Doesn't have different text color depending on the type.
+  - Appears at the bottom on smaller screens.
+  - Lasts three seconds instead of just two.
+
+
+### Bug Fixes
+
+- Fixed `409` being used instead of `404` in `findAccountVerificationRequestService()`.
+- Fixed incorrect error reason in `findAccountVerificationRequestService()`.
+
+
+### Code Refactoring
+
+- Added periods at the end of all toast messages.
+- Moved `isValidUuid()` and `isValidHexCode()` to `globalValidation`.
+- Simplified if-condition in `findAccountVerificationRequestService()`.
+
+
 ## [0.0.3] (2025-12-13)
 
 ### Features

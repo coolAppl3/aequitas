@@ -55,7 +55,7 @@
   }
 
   body {
-    @apply font-main text-base bg-primary relative mb-6 md:mb-0;
+    @apply font-main text-base bg-primary relative mb-7 md:mb-0;
   }
 
   h1,
@@ -95,23 +95,8 @@
     min-height: 100svh;
 
     @media (min-width: 831px) {
-      min-height: calc(100vh - 6rem);
-      min-height: calc(100svh - 6rem);
-    }
-  }
-
-  .hero {
-    height: calc(80svh - 12rem);
-    max-height: calc(80svh - 12rem);
-
-    @media (min-width: 831px) {
-      height: calc(80svh - 6rem);
-      max-height: calc(80svh - 6rem);
-    }
-
-    @media (max-height: 500px) {
-      height: fit-content;
-      max-height: fit-content;
+      min-height: calc(100vh - 7rem);
+      min-height: calc(100svh - 7rem);
     }
   }
 

@@ -478,7 +478,8 @@ export async function signInService(
       accountDetails.hashed_password
     );
     if (!passwordIsCorrect) {
-      await handleIncorrectPasswordHelper(dbPool, req, res, {
+      // intentionally not awaited to avoid a deadlock - transaction holds a lock on the row it's trying to update, and awaiting it delays the transaction from being rolled back, thus creating a deadlock
+      handleIncorrectPasswordHelper(dbPool, req, res, {
         accountId: accountDetails.account_id,
         failedSignInAttempts: accountDetails.failed_sign_in_attempts,
       });

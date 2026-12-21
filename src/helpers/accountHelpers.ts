@@ -251,7 +251,7 @@ export async function handleIncorrectPasswordHelper(
 }
 
 export async function incrementFailedSignInAttemptsHelper(
-  executor: Pool | PoolConnection,
+  executor: Pool,
   req: Request,
   data: {
     accountId: number;

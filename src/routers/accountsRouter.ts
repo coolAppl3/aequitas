@@ -482,7 +482,7 @@ accountsRouter.post('/signIn', async (req: Request, res: Response) => {
 
     if (!authSessionCreated) {
       await connection.rollback();
-      return false;
+      return;
     }
 
     await connection.commit();

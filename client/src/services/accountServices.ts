@@ -61,3 +61,13 @@ export function confirmAccountVerificationService(
 ): Promise<AxiosResponse<ConfirmAccountVerificationServiceData>> {
   return axiosInstance.patch('/accounts/verification/confirm', body);
 }
+
+type SignInServicePayload = {
+  email: string;
+  password: string;
+  keepSignedIn: boolean;
+};
+
+export function signInService(body: SignInServicePayload): Promise<AxiosResponse> {
+  return axiosInstance.post('/accounts/signIn', body);
+}

@@ -12,6 +12,7 @@ import CalendarProvider from '../providers/CalendarProvider';
 import SignUp from '../pages/SignUp/SignUp';
 import ContinueAccountVerification from '../pages/ContinueAccountVerification/ContinueAccountVerification';
 import AccountVerification from '../pages/AccountVerification/AccountVerification';
+import SignIn from '../pages/SignIn/SignIn';
 
 type RouteDetails = {
   path: string;
@@ -23,6 +24,7 @@ const authOnlyRoutes: RouteDetails[] = [
 ];
 
 const nonAuthOnlyRoutes: RouteDetails[] = [
+  { path: '/sign-in', element: <SignIn /> },
   {
     path: '/sign-up',
     element: (

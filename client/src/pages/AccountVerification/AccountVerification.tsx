@@ -258,7 +258,7 @@ export default function AccountVerification(): JSX.Element {
                 className='bg-cta border-cta'
                 disabled={isSubmitting}
               >
-                Submit
+                Verify account
               </Button>
             </form>
           </div>

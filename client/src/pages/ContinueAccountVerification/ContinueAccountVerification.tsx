@@ -115,7 +115,7 @@ export default function ContinueAccountVerification(): JSX.Element {
                 className='bg-cta border-cta'
                 disabled={isSubmitting}
               >
-                Submit
+                Find request
               </Button>
             </form>
           </div>

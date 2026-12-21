@@ -245,7 +245,7 @@ export default function SignUp(): JSX.Element {
                 className='bg-cta border-cta'
                 disabled={isSubmitting}
               >
-                Submit
+                Sign up
               </Button>
             </form>
 

@@ -132,7 +132,7 @@ export default function SignUp(): JSX.Element {
       <main className='py-4 h-available flex justify-center items-center'>
         <Container>
           <div className='py-3 px-2 overflow-hidden basic-after-definitions after:bg-primary after:brightness-105 rounded-sm shadow-simple max-w-[36rem] mx-auto grid gap-2'>
-            <h1 className='text-secondary text-xl 3xs:text-2xl font-bold mb-2'>
+            <h1 className='text-secondary text-xl 3xs:text-2xl font-bold'>
               Sign up to Aequitas
             </h1>
 

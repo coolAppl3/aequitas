@@ -29,7 +29,8 @@ export default function accountVerificationEmailTemplate({
       <body>
         <div
           style="
-            background-color: #181b13;
+            background-color: #f3ebd0;
+            color: #2f4a3a !important;
             padding: 20px;
             color: #cbcbcd;
             font-family: sans-serif;
@@ -39,13 +40,13 @@ export default function accountVerificationEmailTemplate({
           <p>Hey ${displayName},</p>
           <p>Welcome to Aequitas!</p>
 
-        <p>
-          To verify your account, please use the following verification code:
-          <span style="font-weight: bold">${verificationCode}</span>. If you accidentally closed
-          the page, click
-          <a href="${origin}/verification/${publicAccountId}">here</a>
-          to go back.
-        </p>
+          <p>
+            To verify your account, please use the following verification code:
+            <span style="font-weight: bold">${verificationCode}</span>. If you accidentally closed
+            the page, click
+            <a href="${origin}/verification/${publicAccountId}">here</a>
+            to go back.
+          </p>
 
           <p>
             Your account will be automatically deleted if it's not verified within ${Math.floor(

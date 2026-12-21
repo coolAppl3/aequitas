@@ -31,8 +31,8 @@ const nonAuthOnlyRoutes: RouteDetails[] = [
       </CalendarProvider>
     ),
   },
-  { path: '/sign-up/verification/continue', element: <ContinueAccountVerification /> },
-  { path: '/sign-up/verification/:publicAccountId', element: <AccountVerification /> },
+  { path: '/verification/continue', element: <ContinueAccountVerification /> },
+  { path: '/verification/:publicAccountId', element: <AccountVerification /> },
 ];
 
 const publicRoutes: RouteDetails[] = [

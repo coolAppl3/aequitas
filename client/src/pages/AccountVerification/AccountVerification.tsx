@@ -41,7 +41,7 @@ export default function AccountVerification(): JSX.Element {
         description: `The account ID in your URL is invalid.\nClick the link in your verification email to obtain the correct account ID.\nAlternatively, you can attempt to locate your verification request.`,
         confirmBtnTitle: 'Locate verification request',
         cancelBtnTitle: 'Go to homepage',
-        onConfirm: () => navigate('/sign-up/verification/continue'),
+        onConfirm: () => navigate('/verification/continue'),
         onCancel: () => navigate('/'),
         isDangerous: false,
       }),

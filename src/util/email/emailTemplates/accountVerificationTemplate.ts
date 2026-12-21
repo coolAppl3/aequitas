@@ -43,7 +43,7 @@ export default function accountVerificationEmailTemplate({
           To verify your account, please use the following verification code:
           <span style="font-weight: bold">${verificationCode}</span>. If you accidentally closed
           the page, click
-          <a href="${origin}/sign-up/verification/${publicAccountId}">here</a>
+          <a href="${origin}/verification/${publicAccountId}">here</a>
           to go back.
         </p>
 

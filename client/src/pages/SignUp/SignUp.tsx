@@ -67,7 +67,7 @@ export default function SignUp(): JSX.Element {
         await signUpService({ dateOfBirthTimestamp, email, username, displayName, password })
       ).data;
 
-      navigate(`/sign-up/verification/${publicAccountId}`);
+      navigate(`/verification/${publicAccountId}`);
       displayToastMessage('Account created.');
     } catch (err: unknown) {
       console.log(err);
@@ -263,7 +263,7 @@ export default function SignUp(): JSX.Element {
               <p>
                 Trying to verify your account?{' '}
                 <Link
-                  to='/sign-up/verification/continue'
+                  to='/verification/continue'
                   className='link'
                 >
                   Continue your account verification

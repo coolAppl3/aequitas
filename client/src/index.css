@@ -42,7 +42,7 @@
   *::after {
     @apply m-0 p-0 box-border;
     scrollbar-width: thin;
-    scrollbar-color: #cbcbcd #333;
+    scrollbar-color: #2f4a3a #f3ebd0;
   }
 
   * {

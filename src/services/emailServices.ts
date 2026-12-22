@@ -1,4 +1,7 @@
 import { logUnexpectedError } from '../logs/errorLogger';
+import accountRecoveryEmailTemplate, {
+  AccountRecoveryEmailTemplate,
+} from '../util/email/emailTemplates/accountRecoveryTemplate';
 import accountVerificationEmailTemplate, {
   AccountVerificationEmailTemplate,
 } from '../util/email/emailTemplates/accountVerificationTemplate';
@@ -37,5 +40,17 @@ export async function sendAccountVerificationEmailService(
     to,
     subject: 'Aequitas - Account Verification',
     html: accountVerificationEmailTemplate({ ...rest }),
+  });
+}
+
+export async function sendAccountRecoveryEmailService(
+  payload: { to: string } & AccountRecoveryEmailTemplate
+): Promise<void> {
+  const { to, ...rest } = payload;
+
+  await sendEmailService({
+    to,
+    subject: 'Aequitas - Account Recovery',
+    html: accountRecoveryEmailTemplate({ ...rest }),
   });
 }

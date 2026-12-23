@@ -5,9 +5,13 @@ import {
   ACCOUNT_EMAILS_SENT_LIMIT,
   ACCOUNT_FAILED_ATTEMPTS_LIMIT,
   ACCOUNT_FAILED_SIGN_IN_LIMIT,
+  ACCOUNT_RECOVERY_WINDOW,
 } from '../util/constants/accountConstants';
 import { purgeAuthSessionsHelper } from './authHelpers';
 import { removeRequestCookie } from '../util/cookieUtils';
+import { generatePlaceHolders } from '../util/sql/sqlUtils';
+import { generateHexCode } from '../util/randomGenerator';
+import { sendAccountRecoveryEmailService } from '../services/emailServices';
 
 type AccountRequestTables =
   | 'account_verification'
@@ -289,6 +293,54 @@ export async function incrementFailedSignInAttemptsHelper(
       err,
       req,
       helperName: incrementFailedSignInAttemptsHelper.name,
+    });
+
+    return false;
+  }
+}
+
+export async function createAccountRecoveryRequestHelper(
+  executor: PoolConnection,
+  req: Request,
+  data: {
+    accountId: number;
+    publicAccountId: string;
+    email: string;
+    displayName: string;
+  }
+): Promise<boolean> {
+  const { accountId, publicAccountId, email, displayName } = data;
+
+  const recoveryCode: string = generateHexCode();
+  const expiryTimestamp: number = Date.now() + ACCOUNT_RECOVERY_WINDOW;
+
+  try {
+    await executor.execute<ResultSetHeader>(
+      `INSERT INTO account_recovery (
+        account_id,
+        recovery_code,
+        emails_sent,
+        failed_attempts,
+        expiry_timestamp
+      ) VALUES (${generatePlaceHolders(5)});`,
+      [accountId, recoveryCode, 1, 0, expiryTimestamp]
+    );
+
+    await sendAccountRecoveryEmailService({
+      to: email,
+      publicAccountId,
+      displayName,
+      recoveryCode,
+    });
+
+    return true;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: createAccountRecoveryRequestHelper.name,
     });
 
     return false;

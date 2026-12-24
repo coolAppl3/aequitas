@@ -85,3 +85,13 @@ export function startAccountRecoveryService(
 ): Promise<AxiosResponse<StartAccountRecoveryServiceData>> {
   return axiosInstance.post('/accounts/recovery/start', body);
 }
+
+type ResendAccountRecoveryEmailServicePayload = {
+  publicAccountId: string;
+};
+
+export function resendAccountRecoveryEmailService(
+  body: ResendAccountRecoveryEmailServicePayload
+): Promise<AxiosResponse> {
+  return axiosInstance.patch('/accounts/recovery/resendEmail', body);
+}

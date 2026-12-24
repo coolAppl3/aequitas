@@ -18,7 +18,8 @@ import {
   createAccountService,
   createAccountVerificationRequestService,
   findAccountVerificationRequestService,
-  FindAccountVerificationRequestServiceReturnType,
+  FindAccountVerificationRequestServiceReturnData,
+  resendAccountRecoveryEmailService,
   signInService,
   startAccountRecoveryService,
 } from '../services/accountServices';
@@ -29,10 +30,7 @@ import {
   isValidUuid,
 } from '../util/randomGenerator';
 import { HASHING_ROUNDS } from '../util/constants/authConstants';
-import {
-  sendAccountRecoveryEmailService,
-  sendAccountVerificationEmailService,
-} from '../services/emailServices';
+import { sendAccountVerificationEmailService } from '../services/emailServices';
 import {
   deleteAccountHelper,
   incrementAccountRequestEmailsSentHelper,
@@ -262,7 +260,7 @@ accountsRouter.patch('/verification/resendEmail', async (req: Request, res: Resp
     connection = await dbPool.getConnection();
     await connection.beginTransaction();
 
-    const verificationRequestData: FindAccountVerificationRequestServiceReturnType | null =
+    const verificationRequestData: FindAccountVerificationRequestServiceReturnData | null =
       await findAccountVerificationRequestService(connection, req, res, { publicAccountId });
 
     if (!verificationRequestData) {
@@ -365,7 +363,7 @@ accountsRouter.patch('/verification/confirm', async (req: Request, res: Response
     connection = await dbPool.getConnection();
     await connection.beginTransaction();
 
-    const verificationRequestData: FindAccountVerificationRequestServiceReturnType | null =
+    const verificationRequestData: FindAccountVerificationRequestServiceReturnData | null =
       await findAccountVerificationRequestService(connection, req, res, { publicAccountId });
 
     if (!verificationRequestData) {
@@ -555,5 +553,61 @@ accountsRouter.post('/recovery/start', async (req: Request, res: Response) => {
 
     res.status(500).json({ message: 'Internal server error.' });
     await logUnexpectedError({ err, req });
+  }
+});
+
+accountsRouter.patch('/recovery/resendEmail', async (req: Request, res: Response) => {
+  type RequestData = {
+    publicAccountId: string;
+  };
+
+  const requestData: RequestData = req.body;
+
+  const expectedKeys: string[] = ['publicAccountId'];
+  if (undefinedValuesDetected(requestData, expectedKeys)) {
+    res.status(400).json({ message: 'Invalid request data.' });
+    return;
+  }
+
+  const { publicAccountId } = requestData;
+
+  if (!isValidUuid(publicAccountId)) {
+    res.status(400).json({ message: 'Invalid account ID.', reason: 'invalidPublicAccountId' });
+    return;
+  }
+
+  let connection: PoolConnection | null = null;
+
+  try {
+    connection = await dbPool.getConnection();
+    await connection.beginTransaction();
+
+    const emailResent: boolean = await resendAccountRecoveryEmailService(connection, req, res, {
+      publicAccountId,
+    });
+
+    if (!emailResent) {
+      await connection.rollback();
+      return;
+    }
+
+    await connection.commit();
+    res.json({});
+  } catch (err: unknown) {
+    console.log(err);
+    await connection?.rollback();
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+  } finally {
+    connection?.release();
   }
 });

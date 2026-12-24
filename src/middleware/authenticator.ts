@@ -13,6 +13,7 @@ const nonAuthEndpoints: Set<string> = new Set([
   '/accounts/verification/confirm',
   '/accounts/signIn',
   '/accounts/recovery/start',
+  '/accounts/recovery/resendEmail',
 ]);
 
 export async function authenticator(

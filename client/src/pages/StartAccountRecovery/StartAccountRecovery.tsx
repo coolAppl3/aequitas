@@ -89,7 +89,7 @@ export default function StartAccountRecovery(): JSX.Element {
         title: errMessage,
         description: `You can try again after ${getDateAndTimeString(errResData.expiryTimestamp)}.`,
         btnTitle: 'Go to homepage.',
-        onClick: () => navigate('/home'),
+        onClick: () => navigate('/'),
       });
     } finally {
       setIsSubmitting(false);

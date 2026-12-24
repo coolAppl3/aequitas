@@ -25,9 +25,9 @@ export default function NavbarLinks({ type }: NavbarLinksProps): JSX.Element {
       className={`h-full ${type === 'top' ? 'w-[400px]' : 'w-full'} grid grid-cols-5 rounded-pill relative`}
     >
       <NavLink
-        to='/home'
+        to='/'
         className={({ isActive }) =>
-          isActive || pathname === '/'
+          isActive || pathname === '/home'
             ? `text-cta ${authenticatedNavLinkClassname}`
             : authenticatedNavLinkClassname
         }

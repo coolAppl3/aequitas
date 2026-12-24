@@ -81,7 +81,7 @@ export default function SignIn(): JSX.Element {
           cancelBtnTitle: 'Go to homepage',
           isDangerous: false,
           onConfirm: () => navigate('/recovery/start'),
-          onCancel: () => navigate('/home'),
+          onCancel: () => navigate('/'),
         });
       }
     } finally {

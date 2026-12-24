@@ -187,8 +187,6 @@ export default function AccountVerification(): JSX.Element {
     } finally {
       setIsResendingEmail(false);
     }
-
-    // TODO: continue implementation
   }
 
   function allFieldsValid(): boolean {

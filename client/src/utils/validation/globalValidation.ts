@@ -21,7 +21,7 @@ export function isValidHexCode(value: any): boolean {
   return regex.test(value);
 }
 
-type ValidateCodeCodeName = 'Verification' | 'Confirmation';
+type ValidateCodeCodeName = 'Verification' | 'Recovery' | 'Confirmation';
 
 export function validateCode(value: string, codeName: ValidateCodeCodeName): string | null {
   if (value === '') {

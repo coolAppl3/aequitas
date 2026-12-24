@@ -80,7 +80,7 @@ export default function ContinueAccountVerification(): JSX.Element {
         <Container>
           <div className='py-3 px-2 overflow-hidden basic-after-definitions after:bg-primary after:brightness-105 rounded-sm shadow-simple max-w-[36rem] mx-auto grid gap-2'>
             <header className='text-sm text-secondary'>
-              <h1 className='text-xl 3xs:text-2xl font-bold mb-2'>Find Verification request</h1>
+              <h1 className='text-xl 3xs:text-2xl font-bold mb-2'>Find verification request</h1>
 
               <p className='mb-1'>Enter the email you used for signing up below.</p>
               <p>Unverified accounts are automatically deleted after 20 minutes.</p>

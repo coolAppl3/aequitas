@@ -649,6 +649,10 @@ export async function resendAccountRecoveryEmailService(
     }
 
     if (accountDetails.emails_sent >= ACCOUNT_EMAILS_SENT_LIMIT) {
+      res.status(403).json({
+        message: `Sent recovery emails limit reached.`,
+        reason: 'emailsSentLimitReached',
+      });
       return false;
     }
 

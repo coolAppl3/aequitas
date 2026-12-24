@@ -1,4 +1,4 @@
-import { Pool, PoolConnection, ResultSetHeader } from 'mysql2/promise';
+import { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { logUnexpectedError } from '../logs/errorLogger';
 import { Request, Response } from 'express';
 import {
@@ -296,6 +296,75 @@ export async function incrementFailedSignInAttemptsHelper(
     });
 
     return false;
+  }
+}
+
+type FindAccountRecoveryDetails = {
+  account_id: number;
+  public_account_id: string;
+  display_name: string;
+  is_verified: boolean;
+} & (
+  | {
+      request_id: number;
+      recovery_code: string;
+      emails_sent: number;
+      failed_attempts: number;
+      expiry_timestamp: number;
+    }
+  | {
+      request_id: null;
+      recovery_code: null;
+      emails_sent: null;
+      failed_attempts: null;
+      expiry_timestamp: null;
+    }
+);
+
+export async function findAccountRecoveryDetailsHelper(
+  executor: PoolConnection,
+  req: Request,
+  data: {
+    email: string;
+  }
+): Promise<FindAccountRecoveryDetails | null> {
+  const { email } = data;
+
+  try {
+    const [accountRows] = await executor.execute<RowDataPacket[]>(
+      `SELECT
+        accounts.account_id,
+        accounts.public_account_id,
+        accounts.display_name,
+        accounts.is_verified,
+        account_recovery.request_id,
+        account_recovery.recovery_code,
+        account_recovery.emails_sent,
+        account_recovery.failed_attempts,
+        account_recovery.expiry_timestamp
+      FROM
+        accounts
+      LEFT JOIN
+        account_recovery USING(account_id)
+      WHERE
+        accounts.email = ?
+      FOR UPDATE;`,
+      [email]
+    );
+
+    const accountDetails = (accountRows[0] || null) as FindAccountRecoveryDetails | null;
+
+    return accountDetails;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: findAccountRecoveryDetailsHelper.name,
+    });
+
+    return null;
   }
 }
 

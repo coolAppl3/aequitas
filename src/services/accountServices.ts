@@ -310,7 +310,7 @@ export async function continueAccountVerificationRequestService(
   }
 }
 
-export type FindAccountVerificationRequestServiceReturnType = {
+export type FindAccountVerificationRequestServiceReturnData = {
   accountId: number;
   email: string;
   displayName: string;
@@ -325,7 +325,7 @@ export async function findAccountVerificationRequestService(
   req: Request,
   res: Response,
   data: { publicAccountId: string }
-): Promise<FindAccountVerificationRequestServiceReturnType | null> {
+): Promise<FindAccountVerificationRequestServiceReturnData | null> {
   const { publicAccountId } = data;
 
   try {
@@ -393,7 +393,7 @@ export async function findAccountVerificationRequestService(
       return null;
     }
 
-    const verificationRequestData: FindAccountVerificationRequestServiceReturnType = {
+    const verificationRequestData: FindAccountVerificationRequestServiceReturnData = {
       accountId: accountDetails.account_id,
       email: accountDetails.email,
       displayName: accountDetails.display_name,

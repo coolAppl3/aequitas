@@ -299,12 +299,7 @@ export async function incrementFailedSignInAttemptsHelper(
   }
 }
 
-type FindAccountRecoveryDetails = {
-  account_id: number;
-  public_account_id: string;
-  display_name: string;
-  is_verified: boolean;
-} & (
+type RecoveryRequestDetails =
   | {
       request_id: number;
       recovery_code: string;
@@ -318,8 +313,14 @@ type FindAccountRecoveryDetails = {
       emails_sent: null;
       failed_attempts: null;
       expiry_timestamp: null;
-    }
-);
+    };
+
+type FindAccountRecoveryDetailsViaEmailHelperData = {
+  account_id: number;
+  public_account_id: string;
+  display_name: string;
+  is_verified: boolean;
+} & RecoveryRequestDetails;
 
 export async function findAccountRecoveryDetailsViaEmailHelper(
   executor: Pool | PoolConnection,
@@ -327,7 +328,7 @@ export async function findAccountRecoveryDetailsViaEmailHelper(
   data: {
     email: string;
   }
-): Promise<FindAccountRecoveryDetails | null> {
+): Promise<FindAccountRecoveryDetailsViaEmailHelperData | null> {
   const { email } = data;
 
   try {
@@ -351,7 +352,8 @@ export async function findAccountRecoveryDetailsViaEmailHelper(
       [email]
     );
 
-    const accountDetails = (accountRows[0] || null) as FindAccountRecoveryDetails | null;
+    const accountDetails = (accountRows[0] ||
+      null) as FindAccountRecoveryDetailsViaEmailHelperData | null;
 
     return accountDetails;
   } catch (err: unknown) {

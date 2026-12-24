@@ -16,6 +16,8 @@ import {
   findAccountRecoveryDetailsViaPublicAccountIdHelper,
   handleIncorrectPasswordHelper,
   incrementAccountRequestEmailsSentHelper,
+  incrementFailedAccountRequestAttemptsHelper,
+  incrementFailedSignInAttemptsHelper,
 } from '../helpers/accountHelpers';
 import { createAuthSessionHelper } from '../helpers/authHelpers';
 import { dbPool } from '../db/db';
@@ -487,7 +489,7 @@ export async function signInService(
       accountDetails.hashed_password
     );
     if (!passwordIsCorrect) {
-      // intentionally not awaited to avoid a deadlock - transaction holds a lock on the row it's trying to update, and awaiting it delays the transaction from being rolled back, thus creating a deadlock
+      // intentionally not await to run after the db-lock on the rows is rolled back.
       handleIncorrectPasswordHelper(dbPool, req, res, {
         accountId: accountDetails.account_id,
         failedSignInAttempts: accountDetails.failed_sign_in_attempts,
@@ -674,6 +676,8 @@ export async function resendAccountRecoveryEmailService(
     });
     return true;
   } catch (err: unknown) {
+    console.log(err);
+
     if (res.headersSent) {
       await logUnexpectedError({
         err,
@@ -693,5 +697,89 @@ export async function resendAccountRecoveryEmailService(
     });
 
     return false;
+  }
+}
+
+export async function confirmAccountRecoveryCodeService(
+  executor: PoolConnection,
+  req: Request,
+  res: Response,
+  data: { publicAccountId: string; recoveryCode: string }
+): Promise<number | null> {
+  const { publicAccountId, recoveryCode } = data;
+
+  try {
+    const accountDetails = await findAccountRecoveryDetailsViaPublicAccountIdHelper(
+      executor,
+      req,
+      { publicAccountId }
+    );
+
+    if (!accountDetails || !accountDetails.is_verified || !accountDetails.request_id) {
+      res
+        .status(404)
+        .json({ message: 'Recovery request not found.', reason: 'requestNotFound' });
+
+      return null;
+    }
+
+    if (accountDetails.failed_attempts >= ACCOUNT_FAILED_ATTEMPTS_LIMIT) {
+      res.status(403).json({
+        message: 'Recovery request suspended.',
+        reason: 'requestSuspended',
+        resData: {
+          expiryTimestamp: accountDetails.expiry_timestamp,
+        },
+      });
+
+      return null;
+    }
+
+    if (accountDetails.recovery_code === recoveryCode) {
+      return accountDetails.account_id;
+    }
+
+    // intentionally not await to run after the db-lock on the rows is rolled back.
+    incrementFailedAccountRequestAttemptsHelper(dbPool, req, {
+      tableName: 'account_recovery',
+      requestId: accountDetails.request_id,
+    });
+
+    const isFinalFailedAttempt: boolean =
+      accountDetails.failed_attempts + 1 >= ACCOUNT_FAILED_ATTEMPTS_LIMIT;
+
+    res.status(401).json({
+      message: `Incorrect recovery code.`,
+      reason: isFinalFailedAttempt
+        ? 'incorrectRecoveryCode_suspended'
+        : 'incorrectRecoveryCode',
+      resData: isFinalFailedAttempt
+        ? { expiryTimestamp: accountDetails.expiry_timestamp }
+        : undefined,
+    });
+
+    return null;
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: confirmAccountRecoveryCodeService.name,
+        description: 'Attempted to send two responses.',
+      });
+
+      return null;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err,
+      req,
+      serviceName: confirmAccountRecoveryCodeService.name,
+    });
+
+    return null;
   }
 }

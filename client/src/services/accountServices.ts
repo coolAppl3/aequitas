@@ -71,3 +71,17 @@ type SignInServicePayload = {
 export function signInService(body: SignInServicePayload): Promise<AxiosResponse> {
   return axiosInstance.post('/accounts/signIn', body);
 }
+
+type StartAccountRecoveryServicePayload = {
+  email: string;
+};
+
+type StartAccountRecoveryServiceData = {
+  publicAccountId: string;
+};
+
+export function startAccountRecoveryService(
+  body: StartAccountRecoveryServicePayload
+): Promise<AxiosResponse<StartAccountRecoveryServiceData>> {
+  return axiosInstance.post('/accounts/recovery/start', body);
+}

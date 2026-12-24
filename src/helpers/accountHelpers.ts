@@ -371,7 +371,7 @@ export async function findAccountRecoveryDetailsViaEmailHelper(
 
 type FindAccountRecoveryDetailsViaPublicAccountIdHelperType = {
   account_id: number;
-  emal: string;
+  email: string;
   display_name: string;
   is_verified: boolean;
 } & RecoveryRequestDetails;

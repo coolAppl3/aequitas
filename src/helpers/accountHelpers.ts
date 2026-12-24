@@ -323,7 +323,7 @@ type FindAccountRecoveryDetailsViaEmailHelperData = {
 } & RecoveryRequestDetails;
 
 export async function findAccountRecoveryDetailsViaEmailHelper(
-  executor: Pool | PoolConnection,
+  executor: Pool,
   req: Request,
   data: {
     email: string;
@@ -377,7 +377,7 @@ type FindAccountRecoveryDetailsViaPublicAccountIdHelperType = {
 } & RecoveryRequestDetails;
 
 export async function findAccountRecoveryDetailsViaPublicAccountIdHelper(
-  executor: Pool | PoolConnection,
+  executor: PoolConnection,
   req: Request,
   data: {
     publicAccountId: string;

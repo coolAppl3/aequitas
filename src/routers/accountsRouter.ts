@@ -531,29 +531,18 @@ accountsRouter.post('/recovery/start', async (req: Request, res: Response) => {
     return;
   }
 
-  let connection: PoolConnection | null = null;
-
   try {
-    connection = await dbPool.getConnection();
-    await connection.beginTransaction();
-
-    const publicAccountId: string | null = await startAccountRecoveryService(
-      connection,
-      req,
-      res,
-      { email }
-    );
+    const publicAccountId: string | null = await startAccountRecoveryService(dbPool, req, res, {
+      email,
+    });
 
     if (!publicAccountId) {
-      await connection.rollback();
       return;
     }
 
-    await connection.commit();
     res.status(201).json({ publicAccountId });
   } catch (err: unknown) {
     console.log(err);
-    await connection?.rollback();
 
     if (res.headersSent) {
       await logUnexpectedError({
@@ -566,7 +555,5 @@ accountsRouter.post('/recovery/start', async (req: Request, res: Response) => {
 
     res.status(500).json({ message: 'Internal server error.' });
     await logUnexpectedError({ err, req });
-  } finally {
-    connection?.release();
   }
 });

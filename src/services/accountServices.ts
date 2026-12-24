@@ -528,7 +528,7 @@ export async function signInService(
 }
 
 export async function startAccountRecoveryService(
-  executor: PoolConnection,
+  executor: Pool,
   req: Request,
   res: Response,
   data: { email: string }

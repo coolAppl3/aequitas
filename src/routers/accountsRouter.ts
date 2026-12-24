@@ -20,6 +20,7 @@ import {
   findAccountVerificationRequestService,
   FindAccountVerificationRequestServiceReturnType,
   signInService,
+  startAccountRecoveryService,
 } from '../services/accountServices';
 import {
   generateCryptoUuid,
@@ -28,7 +29,10 @@ import {
   isValidUuid,
 } from '../util/randomGenerator';
 import { HASHING_ROUNDS } from '../util/constants/authConstants';
-import { sendAccountVerificationEmailService } from '../services/emailServices';
+import {
+  sendAccountRecoveryEmailService,
+  sendAccountVerificationEmailService,
+} from '../services/emailServices';
 import {
   deleteAccountHelper,
   incrementAccountRequestEmailsSentHelper,
@@ -487,6 +491,66 @@ accountsRouter.post('/signIn', async (req: Request, res: Response) => {
 
     await connection.commit();
     res.json({});
+  } catch (err: unknown) {
+    console.log(err);
+    await connection?.rollback();
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({ err, req });
+  } finally {
+    connection?.release();
+  }
+});
+
+accountsRouter.post('/recovery/start', async (req: Request, res: Response) => {
+  type RequestData = {
+    email: string;
+  };
+
+  const requestData: RequestData = req.body;
+
+  const expectedKeys: string[] = ['email'];
+  if (undefinedValuesDetected(requestData, expectedKeys)) {
+    res.status(400).json({ message: 'Invalid request data.' });
+    return;
+  }
+
+  const { email } = requestData;
+
+  if (!isValidEmail(email)) {
+    res.status(400).json({ message: 'Invalid email.', reason: 'invalidEmail' });
+    return;
+  }
+
+  let connection: PoolConnection | null = null;
+
+  try {
+    connection = await dbPool.getConnection();
+    await connection.beginTransaction();
+
+    const publicAccountId: string | null = await startAccountRecoveryService(
+      connection,
+      req,
+      res,
+      { email }
+    );
+
+    if (!publicAccountId) {
+      await connection.rollback();
+      return;
+    }
+
+    await connection.commit();
+    res.status(201).json({ publicAccountId });
   } catch (err: unknown) {
     console.log(err);
     await connection?.rollback();

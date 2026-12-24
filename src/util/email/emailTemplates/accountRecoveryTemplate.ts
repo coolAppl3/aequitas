@@ -38,11 +38,11 @@ export default function accountRecoveryEmailTemplate({
           "
         >
           <p>Hey ${displayName},</p>
-          <p>Welcome to Aequitas!</p>
+          <p>We've received your account recovery request.</p>
 
           <p>
-            To recovery your account, please use the following recovery code:
-            <span style="font-weight: bold">${recoveryCode}</span>. If you accidentally closed
+            To recover your account, please use the following recovery code:
+            <span style="font-weight: bold">${recoveryCode}</span>. If you've accidentally closed
             the page, click
             <a href="${origin}/recovery/${publicAccountId}">here</a>
             to go back.

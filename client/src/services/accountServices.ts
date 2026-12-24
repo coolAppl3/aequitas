@@ -95,3 +95,18 @@ export function resendAccountRecoveryEmailService(
 ): Promise<AxiosResponse> {
   return axiosInstance.patch('/accounts/recovery/resendEmail', body);
 }
+
+type ConfirmAccountRecoveryServicePayload = {
+  publicAccountId: string;
+  recoveryCode: string;
+};
+
+type ConfirmAccountRecoveryServiceData = {
+  authSessionCreated: boolean;
+};
+
+export async function confirmAccountRecoveryService(
+  body: ConfirmAccountRecoveryServicePayload
+): Promise<AxiosResponse<ConfirmAccountRecoveryServiceData>> {
+  return axiosInstance.patch('/accounts/recovery/confirm', body);
+}

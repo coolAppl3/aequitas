@@ -11,7 +11,7 @@ import {
 import {
   createAccountRecoveryRequestHelper,
   deleteAccountHelper,
-  findAccountRecoveryDetailsHelper,
+  findAccountRecoveryDetailsViaEmailHelper,
   handleIncorrectPasswordHelper,
 } from '../helpers/accountHelpers';
 import { createAuthSessionHelper } from '../helpers/authHelpers';
@@ -536,7 +536,9 @@ export async function startAccountRecoveryService(
   const { email } = data;
 
   try {
-    const accountDetails = await findAccountRecoveryDetailsHelper(executor, req, { email });
+    const accountDetails = await findAccountRecoveryDetailsViaEmailHelper(executor, req, {
+      email,
+    });
 
     if (!accountDetails || !accountDetails.is_verified) {
       res

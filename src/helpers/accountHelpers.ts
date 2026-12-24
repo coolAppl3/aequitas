@@ -321,7 +321,7 @@ type FindAccountRecoveryDetails = {
     }
 );
 
-export async function findAccountRecoveryDetailsHelper(
+export async function findAccountRecoveryDetailsViaEmailHelper(
   executor: Pool | PoolConnection,
   req: Request,
   data: {
@@ -347,8 +347,7 @@ export async function findAccountRecoveryDetailsHelper(
       LEFT JOIN
         account_recovery USING(account_id)
       WHERE
-        accounts.email = ?
-      FOR UPDATE;`,
+        accounts.email = ?;`,
       [email]
     );
 
@@ -361,7 +360,7 @@ export async function findAccountRecoveryDetailsHelper(
     await logUnexpectedError({
       err,
       req,
-      helperName: findAccountRecoveryDetailsHelper.name,
+      helperName: findAccountRecoveryDetailsViaEmailHelper.name,
     });
 
     return null;

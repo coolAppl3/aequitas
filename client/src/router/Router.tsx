@@ -14,6 +14,7 @@ import ContinueAccountVerification from '../pages/ContinueAccountVerification/Co
 import AccountVerification from '../pages/AccountVerification/AccountVerification';
 import SignIn from '../pages/SignIn/SignIn';
 import StartAccountRecovery from '../pages/StartAccountRecovery/StartAccountRecovery';
+import AccountRecovery from '../pages/AccountRecovery/AccountRecovery';
 
 type RouteDetails = {
   path: string;
@@ -37,6 +38,7 @@ const nonAuthOnlyRoutes: RouteDetails[] = [
   { path: '/verification/continue', element: <ContinueAccountVerification /> },
   { path: '/verification/:publicAccountId', element: <AccountVerification /> },
   { path: '/recovery/start', element: <StartAccountRecovery /> },
+  { path: '/recovery/:publicAccountId', element: <AccountRecovery /> },
 ];
 
 const publicRoutes: RouteDetails[] = [

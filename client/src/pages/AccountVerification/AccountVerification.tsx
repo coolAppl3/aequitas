@@ -116,7 +116,7 @@ export default function AccountVerification(): JSX.Element {
           description:
             errReason === 'requestNotFound'
               ? `Your account verification request doesn't exist or has expired.`
-              : `Your account was deleted due to too many failed verification attempts.`,
+              : `Your account has been deleted due to the number of failed verification attempts.`,
           confirmBtnTitle: 'Sign up again',
           cancelBtnTitle: 'Go to homepage',
           onConfirm: () => navigate('/sign-up'),

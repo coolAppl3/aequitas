@@ -12,6 +12,7 @@ import {
   createAccountRecoveryRequestHelper,
   deleteAccountHelper,
   findAccountRecoveryDetailsViaEmailHelper,
+  findAccountRecoveryDetailsViaPublicAccountIdHelper,
   handleIncorrectPasswordHelper,
 } from '../helpers/accountHelpers';
 import { createAuthSessionHelper } from '../helpers/authHelpers';
@@ -586,11 +587,12 @@ export async function startAccountRecoveryService(
     return null;
   } catch (err: unknown) {
     console.log(err);
+
     if (res.headersSent) {
       await logUnexpectedError({
         err,
         req,
-        serviceName: signInService.name,
+        serviceName: startAccountRecoveryService.name,
         description: 'Attempted to send two responses.',
       });
 
@@ -601,7 +603,7 @@ export async function startAccountRecoveryService(
     await logUnexpectedError({
       err,
       req,
-      serviceName: signInService.name,
+      serviceName: startAccountRecoveryService.name,
     });
 
     return null;

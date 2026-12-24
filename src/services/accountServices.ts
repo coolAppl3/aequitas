@@ -4,6 +4,7 @@ import { logUnexpectedError } from '../logs/errorLogger';
 import { generatePlaceHolders, isSqlError } from '../util/sql/sqlUtils';
 import { Request, Response } from 'express';
 import {
+  ACCOUNT_EMAILS_SENT_LIMIT,
   ACCOUNT_FAILED_ATTEMPTS_LIMIT,
   ACCOUNT_FAILED_SIGN_IN_LIMIT,
   ACCOUNT_VERIFICATION_WINDOW,
@@ -14,9 +15,11 @@ import {
   findAccountRecoveryDetailsViaEmailHelper,
   findAccountRecoveryDetailsViaPublicAccountIdHelper,
   handleIncorrectPasswordHelper,
+  incrementAccountRequestEmailsSentHelper,
 } from '../helpers/accountHelpers';
 import { createAuthSessionHelper } from '../helpers/authHelpers';
 import { dbPool } from '../db/db';
+import { sendAccountRecoveryEmailService } from './emailServices';
 
 export async function checkEmailOrUsernameTakenService(
   executor: PoolConnection,
@@ -607,5 +610,84 @@ export async function startAccountRecoveryService(
     });
 
     return null;
+  }
+}
+
+export async function resendAccountRecoveryEmailService(
+  executor: PoolConnection,
+  req: Request,
+  res: Response,
+  data: { publicAccountId: string }
+): Promise<boolean> {
+  const { publicAccountId } = data;
+
+  try {
+    const accountDetails = await findAccountRecoveryDetailsViaPublicAccountIdHelper(
+      executor,
+      req,
+      { publicAccountId }
+    );
+
+    if (!accountDetails || !accountDetails.is_verified || !accountDetails.request_id) {
+      res
+        .status(404)
+        .json({ message: 'Recovery request not found.', reason: 'requestNotFound' });
+
+      return false;
+    }
+
+    if (accountDetails.failed_attempts >= ACCOUNT_FAILED_ATTEMPTS_LIMIT) {
+      res.status(403).json({
+        message: 'Recovery request suspended.',
+        reason: 'requestSuspended',
+        resData: {
+          expiryTimestamp: accountDetails.expiry_timestamp,
+        },
+      });
+
+      return false;
+    }
+
+    if (accountDetails.emails_sent >= ACCOUNT_EMAILS_SENT_LIMIT) {
+      return false;
+    }
+
+    const incremented: boolean = await incrementAccountRequestEmailsSentHelper(executor, req, {
+      tableName: 'account_recovery',
+      requestId: accountDetails.request_id,
+    });
+
+    if (!incremented) {
+      res.status(500).json({ message: 'Internal server error.' });
+      return false;
+    }
+
+    await sendAccountRecoveryEmailService({
+      to: accountDetails.email,
+      publicAccountId,
+      displayName: accountDetails.display_name,
+      recoveryCode: accountDetails.recovery_code,
+    });
+    return true;
+  } catch (err: unknown) {
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        serviceName: resendAccountRecoveryEmailService.name,
+        description: 'Attempted to send two responses.',
+      });
+
+      return false;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({
+      err,
+      req,
+      serviceName: resendAccountRecoveryEmailService.name,
+    });
+
+    return false;
   }
 }

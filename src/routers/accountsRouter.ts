@@ -14,6 +14,7 @@ import { dbPool } from '../db/db';
 import { logUnexpectedError } from '../logs/errorLogger';
 import {
   checkEmailOrUsernameTakenService,
+  confirmAccountRecoveryCodeService,
   continueAccountVerificationRequestService,
   createAccountService,
   createAccountVerificationRequestService,
@@ -607,6 +608,77 @@ accountsRouter.patch('/recovery/resendEmail', async (req: Request, res: Response
     }
 
     res.status(500).json({ message: 'Internal server error.' });
+  } finally {
+    connection?.release();
+  }
+});
+
+accountsRouter.patch('/recovery/confirm', async (req: Request, res: Response) => {
+  type RequestData = {
+    publicAccountId: string;
+    recoveryCode: string;
+  };
+
+  const requestData: RequestData = req.body;
+
+  const expectedKeys: string[] = ['publicAccountId', 'recoveryCode'];
+  if (undefinedValuesDetected(requestData, expectedKeys)) {
+    res.status(400).json({ message: 'Invalid request data.' });
+    return;
+  }
+
+  const { publicAccountId, recoveryCode } = requestData;
+
+  if (!isValidUuid(publicAccountId)) {
+    res.status(400).json({ message: 'Invalid account ID.', reason: 'invalidPublicAccountId' });
+    return;
+  }
+
+  if (!isValidHexCode(recoveryCode)) {
+    res.status(400).json({ message: 'Invalid recovery code.', reason: 'invalidRecoveryCode' });
+    return;
+  }
+
+  let connection: PoolConnection | null = null;
+
+  try {
+    connection = await dbPool.getConnection();
+    await connection.beginTransaction();
+
+    const accountId: number | null = await confirmAccountRecoveryCodeService(
+      connection,
+      req,
+      res,
+      { publicAccountId, recoveryCode }
+    );
+
+    if (!accountId) {
+      await connection.rollback();
+      return;
+    }
+
+    const authSessionCreated: boolean = await createAuthSessionHelper(connection, req, res, {
+      accountId,
+      keepSignedIn: false,
+    });
+
+    await connection.commit();
+    res.json({ authSessionCreated });
+  } catch (err: unknown) {
+    console.log(err);
+    await connection?.rollback();
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({ err, req });
   } finally {
     connection?.release();
   }

@@ -4,7 +4,6 @@ import { logUnexpectedError } from '../logs/errorLogger';
 import { generatePlaceHolders, isSqlError } from '../util/sql/sqlUtils';
 import { Request, Response } from 'express';
 import {
-  ACCOUNT_EMAILS_SENT_LIMIT,
   ACCOUNT_FAILED_ATTEMPTS_LIMIT,
   ACCOUNT_FAILED_SIGN_IN_LIMIT,
   ACCOUNT_VERIFICATION_WINDOW,
@@ -17,8 +16,6 @@ import {
 } from '../helpers/accountHelpers';
 import { createAuthSessionHelper } from '../helpers/authHelpers';
 import { dbPool } from '../db/db';
-import { sendAccountRecoveryEmailService } from './emailServices';
-import { generateHexCode } from '../util/randomGenerator';
 
 export async function checkEmailOrUsernameTakenService(
   executor: PoolConnection,

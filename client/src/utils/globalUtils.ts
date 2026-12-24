@@ -2,6 +2,19 @@ export function containsInvalidWhitespace(str: string): boolean {
   return /^\s|\s$|\s{2,}/.test(str);
 }
 
+export function getDateAndTimeString(timestamp: number, includeYear: boolean = false): string {
+  const dateObject: Date = new Date(timestamp);
+
+  const date: number = dateObject.getDate();
+  const monthName: string = getMonthName(dateObject);
+  const ordinalSuffix: string = getDateOrdinalSuffix(date);
+  const year: number = dateObject.getFullYear();
+
+  const time = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(dateObject);
+
+  return `${monthName} ${date}${ordinalSuffix}${includeYear ? `, ${year} —` : ','} ${time}`;
+}
+
 export function getDateString(timestamp: number, shortenedMonthName: boolean = false): string {
   const dateObject: Date = new Date(timestamp);
 

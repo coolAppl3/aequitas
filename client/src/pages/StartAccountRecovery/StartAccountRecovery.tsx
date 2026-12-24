@@ -80,14 +80,14 @@ export default function StartAccountRecovery(): JSX.Element {
       if (
         !('expiryTimestamp' in errResData) ||
         typeof errResData.expiryTimestamp !== 'number' ||
-        Number.isInteger(errResData.expiryTimestamp)
+        !Number.isInteger(errResData.expiryTimestamp)
       ) {
         return;
       }
 
       displayInfoModal({
         title: errMessage,
-        description: `You can try again after ${getDateAndTimeString(errResData.expiryTimestamp)}.`,
+        description: `Recovery request was suspended due to the number of failed attempts.\nYou can try again after ${getDateAndTimeString(errResData.expiryTimestamp)}.`,
         btnTitle: 'Go to homepage.',
         onClick: () => navigate('/'),
       });

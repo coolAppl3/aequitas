@@ -80,7 +80,7 @@ export default function SignIn(): JSX.Element {
           confirmBtnTitle: 'Recover account',
           cancelBtnTitle: 'Go to homepage',
           isDangerous: false,
-          onConfirm: () => navigate('/account/recovery'),
+          onConfirm: () => navigate('/recovery/start'),
           onCancel: () => navigate('/home'),
         });
       }
@@ -195,7 +195,7 @@ export default function SignIn(): JSX.Element {
               <p className='mb-1'>
                 Forgot your password or locked your account?{' '}
                 <Link
-                  to='/account/recovery'
+                  to='/recovery/start'
                   className='link'
                 >
                   Start account recovery

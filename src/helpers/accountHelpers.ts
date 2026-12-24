@@ -369,6 +369,61 @@ export async function findAccountRecoveryDetailsViaEmailHelper(
   }
 }
 
+type FindAccountRecoveryDetailsViaPublicAccountIdHelperType = {
+  account_id: number;
+  emal: string;
+  display_name: string;
+  is_verified: boolean;
+} & RecoveryRequestDetails;
+
+export async function findAccountRecoveryDetailsViaPublicAccountIdHelper(
+  executor: Pool | PoolConnection,
+  req: Request,
+  data: {
+    publicAccountId: string;
+  }
+): Promise<FindAccountRecoveryDetailsViaPublicAccountIdHelperType | null> {
+  const { publicAccountId } = data;
+
+  try {
+    const [accountRows] = await executor.execute<RowDataPacket[]>(
+      `SELECT
+        accounts.account_id,
+        accounts.email,
+        accounts.display_name,
+        accounts.is_verified,
+        account_recovery.request_id,
+        account_recovery.recovery_code,
+        account_recovery.emails_sent,
+        account_recovery.failed_attempts,
+        account_recovery.expiry_timestamp
+      FROM
+        accounts
+      LEFT JOIN
+        account_recovery USING(account_id)
+      WHERE
+        accounts.public_account_id = ?
+      FOR UPDATE;`,
+      [publicAccountId]
+    );
+
+    const accountDetails = (accountRows[0] ||
+      null) as FindAccountRecoveryDetailsViaPublicAccountIdHelperType | null;
+
+    return accountDetails;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: findAccountRecoveryDetailsViaEmailHelper.name,
+    });
+
+    return null;
+  }
+}
+
 export async function createAccountRecoveryRequestHelper(
   executor: Pool,
   req: Request,

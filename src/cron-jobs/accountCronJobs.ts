@@ -31,3 +31,19 @@ export async function deleteStaleAccountVerificationRequestsCronJob(
     console.log(err);
   }
 }
+
+export async function deleteExpiredAccountRecoveryRequestsCronJob(
+  currentTimestamp: number
+): Promise<void> {
+  try {
+    await dbPool.execute(
+      `DELETE FROM
+        account_recovery
+      WHERE
+        expiry_timestamp <= ?;`,
+      [currentTimestamp]
+    );
+  } catch (err: unknown) {
+    console.log(err);
+  }
+}

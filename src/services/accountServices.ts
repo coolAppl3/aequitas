@@ -12,6 +12,7 @@ import {
 import {
   createAccountRecoveryRequestHelper,
   deleteAccountHelper,
+  deleteAccountRecoveryRequestHelper,
   findAccountRecoveryDetailsViaEmailHelper,
   findAccountRecoveryDetailsViaPublicAccountIdHelper,
   handleIncorrectPasswordHelper,
@@ -736,6 +737,15 @@ export async function confirmAccountRecoveryCodeService(
     }
 
     if (accountDetails.recovery_code === recoveryCode) {
+      const requestDeleted: boolean = await deleteAccountRecoveryRequestHelper(executor, req, {
+        requestId: accountDetails.request_id,
+      });
+
+      if (!requestDeleted) {
+        res.status(500).json({ message: 'Internal server error.' });
+        return null;
+      }
+
       return accountDetails.account_id;
     }
 

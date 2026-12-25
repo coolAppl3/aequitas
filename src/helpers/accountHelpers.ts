@@ -471,3 +471,46 @@ export async function createAccountRecoveryRequestHelper(
     return false;
   }
 }
+
+export async function deleteAccountRecoveryRequestHelper(
+  executor: PoolConnection,
+  req: Request,
+  data: {
+    requestId: number;
+  }
+): Promise<boolean> {
+  const { requestId } = data;
+
+  try {
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `DELETE FROM
+        account_recovery
+      WHERE
+        request_id = ?;`,
+      [requestId]
+    );
+
+    const requestDeleted: boolean = resultSetHeader.affectedRows > 0;
+
+    if (!requestDeleted) {
+      await logUnexpectedError({
+        err: null,
+        req,
+        helperName: deleteAccountRecoveryRequestHelper.name,
+        description: 'Failed to delete account_recovery row.',
+      });
+    }
+
+    return requestDeleted;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: deleteAccountRecoveryRequestHelper.name,
+    });
+
+    return false;
+  }
+}

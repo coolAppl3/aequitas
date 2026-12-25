@@ -1,10 +1,18 @@
 import { JSX } from 'react/jsx-runtime';
+import Head from '../../components/Head/Head';
+import Hero from './sections/Hero';
 
 export default function Home(): JSX.Element {
   return (
     <>
-      <h1>Temporary text.</h1>
-      {/* TODO: continue implementation */}
+      <Head
+        title='Home - Aequitas'
+        metaDescription='Split your bills fairly and efficiently without the usual hassle.'
+      />
+
+      <main className='h-available'>
+        <Hero />
+      </main>
     </>
   );
 }

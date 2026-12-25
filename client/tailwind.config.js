@@ -58,6 +58,11 @@ module.exports = {
           '50%': { transform: 'scale(1.2)' },
           '100%': { transform: 'scale(1)' },
         },
+        'pop-out-gentle': {
+          '0%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.05)' },
+          '100%': { transform: 'scale(1)' },
+        },
       },
 
       animation: {
@@ -66,6 +71,7 @@ module.exports = {
         'slide-up': 'slide-up 3000ms ease-in-out forwards',
         shake: 'shake 300ms ease-in-out',
         'pop-out': 'pop-out 150ms ease-in-out',
+        'pop-out-gentle': 'pop-out-gentle 150ms ease-in-out',
       },
     },
 

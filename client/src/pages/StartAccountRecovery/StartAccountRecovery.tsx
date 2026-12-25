@@ -111,7 +111,7 @@ export default function StartAccountRecovery(): JSX.Element {
         metaDescription='Recovery your Aequitas account.'
       />
 
-      <main className='py-4 h-available flex justify-center items-center'>
+      <main className='py-4 h-available flex justify-center items-center animate-pop-out-gentle'>
         <Container>
           <div className='py-3 px-2 overflow-hidden basic-after-definitions after:bg-primary after:brightness-105 rounded-sm shadow-simple max-w-[36rem] mx-auto grid gap-2'>
             <header className='text-sm text-secondary'>

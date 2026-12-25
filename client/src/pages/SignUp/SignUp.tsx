@@ -129,7 +129,7 @@ export default function SignUp(): JSX.Element {
         metaDescription='Sign up and get started. Aequitas is completely free.'
       />
 
-      <main className='py-4 h-available flex justify-center items-center'>
+      <main className='py-4 h-available flex justify-center items-center animate-pop-out-gentle'>
         <Container>
           <div className='py-3 px-2 overflow-hidden basic-after-definitions after:bg-primary after:brightness-105 rounded-sm shadow-simple max-w-[36rem] mx-auto grid gap-2'>
             <h1 className='text-secondary text-xl 3xs:text-2xl font-bold'>

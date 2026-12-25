@@ -19,10 +19,12 @@ import {
   incrementAccountRequestEmailsSentHelper,
   incrementFailedAccountRequestAttemptsHelper,
   incrementFailedSignInAttemptsHelper,
+  suspendAccountRecoveryRequestHelper,
 } from '../helpers/accountHelpers';
 import { createAuthSessionHelper } from '../helpers/authHelpers';
 import { dbPool } from '../db/db';
 import { sendAccountRecoveryEmailService } from './emailServices';
+import { hourMilliseconds } from '../util/constants/globalConstants';
 
 export async function checkEmailOrUsernameTakenService(
   executor: PoolConnection,
@@ -764,8 +766,14 @@ export async function confirmAccountRecoveryCodeService(
         ? 'incorrectRecoveryCode_suspended'
         : 'incorrectRecoveryCode',
       resData: isFinalFailedAttempt
-        ? { expiryTimestamp: accountDetails.expiry_timestamp }
+        ? { expiryTimestamp: accountDetails.expiry_timestamp + hourMilliseconds }
         : undefined,
+    });
+
+    // intentionally not awaited to run after the db-lock on the rows is rolled back.
+    suspendAccountRecoveryRequestHelper(dbPool, req, {
+      requestId: accountDetails.request_id,
+      expiryTimestamp: accountDetails.expiry_timestamp,
     });
 
     return null;

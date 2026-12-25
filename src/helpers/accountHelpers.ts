@@ -12,6 +12,7 @@ import { removeRequestCookie } from '../util/cookieUtils';
 import { generatePlaceHolders } from '../util/sql/sqlUtils';
 import { generateHexCode } from '../util/randomGenerator';
 import { sendAccountRecoveryEmailService } from '../services/emailServices';
+import { hourMilliseconds } from '../util/constants/globalConstants';
 
 type AccountRequestTables =
   | 'account_verification'
@@ -502,6 +503,53 @@ export async function deleteAccountRecoveryRequestHelper(
     }
 
     return requestDeleted;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: deleteAccountRecoveryRequestHelper.name,
+    });
+
+    return false;
+  }
+}
+
+export async function suspendAccountRecoveryRequestHelper(
+  executor: Pool,
+  req: Request,
+  data: {
+    requestId: number;
+    expiryTimestamp: number;
+  }
+): Promise<boolean> {
+  const { requestId, expiryTimestamp } = data;
+  const newExpiryTimestamp: number = expiryTimestamp + hourMilliseconds;
+
+  try {
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `UPDATE
+        account_recovery
+      SET
+        expiry_timestamp = ?
+      WHERE
+        request_id = ?;`,
+      [requestId, newExpiryTimestamp]
+    );
+
+    const requestSuspended: boolean = resultSetHeader.affectedRows > 0;
+
+    if (!requestSuspended) {
+      await logUnexpectedError({
+        err: null,
+        req,
+        helperName: deleteAccountRecoveryRequestHelper.name,
+        description: 'Failed to delete account_recovery row.',
+      });
+    }
+
+    return requestSuspended;
   } catch (err: unknown) {
     console.log(err);
 

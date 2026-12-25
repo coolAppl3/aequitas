@@ -489,7 +489,7 @@ export async function signInService(
       accountDetails.hashed_password
     );
     if (!passwordIsCorrect) {
-      // intentionally not await to run after the db-lock on the rows is rolled back.
+      // intentionally not awaited to run after the db-lock on the rows is rolled back.
       handleIncorrectPasswordHelper(dbPool, req, res, {
         accountId: accountDetails.account_id,
         failedSignInAttempts: accountDetails.failed_sign_in_attempts,
@@ -739,7 +739,7 @@ export async function confirmAccountRecoveryCodeService(
       return accountDetails.account_id;
     }
 
-    // intentionally not await to run after the db-lock on the rows is rolled back.
+    // intentionally not awaited to run after the db-lock on the rows is rolled back.
     incrementFailedAccountRequestAttemptsHelper(dbPool, req, {
       tableName: 'account_recovery',
       requestId: accountDetails.request_id,

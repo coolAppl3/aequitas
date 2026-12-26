@@ -1,6 +1,7 @@
 import { JSX } from 'react/jsx-runtime';
 import Head from '../../components/Head/Head';
 import Hero from './sections/Hero/Hero';
+import Features from './sections/Features/Features';
 
 export default function Home(): JSX.Element {
   return (
@@ -10,8 +11,9 @@ export default function Home(): JSX.Element {
         metaDescription='Split your bills fairly and efficiently without the usual hassle.'
       />
 
-      <main className='h-available'>
+      <main>
         <Hero />
+        <Features />
       </main>
     </>
   );

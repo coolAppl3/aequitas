@@ -6,7 +6,7 @@ import NavbarLinks from '../NavbarLinks/NavbarLinks';
 
 export default function TopNavbar(): JSX.Element {
   return (
-    <nav className='top-navbar hidden md:block sticky! top-1 left-0 right-0 mx-auto w-[calc(100%-4rem)] max-w-[1260px] mb-1 h-5 rounded-pill font-medium z-15 liquid-glass after:rounded-pill'>
+    <nav className='top-navbar hidden md:block fixed! top-1 left-0 right-0 mx-auto w-[calc(100%-4rem)] max-w-[1260px] mb-1 h-5 rounded-pill font-medium z-15 liquid-glass after:rounded-pill'>
       <div className='w-full flex justify-between items-center h-full'>
         <Link
           to='/'

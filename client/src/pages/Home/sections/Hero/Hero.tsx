@@ -6,7 +6,7 @@ export default function Hero(): JSX.Element {
   return (
     <section
       id='hero'
-      className='h-[70svh] mt-2'
+      className='h-[70svh]'
     >
       <Container className='flex flex-col justify-center items-start'>
         <div className='text-secondary'>

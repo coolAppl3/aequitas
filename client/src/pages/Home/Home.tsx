@@ -2,6 +2,7 @@ import { JSX } from 'react/jsx-runtime';
 import Head from '../../components/Head/Head';
 import Hero from './sections/Hero/Hero';
 import Features from './sections/Features/Features';
+import JoinAequitas from './sections/JoinAequitas/JoinAequitas';
 
 export default function Home(): JSX.Element {
   return (
@@ -14,6 +15,7 @@ export default function Home(): JSX.Element {
       <main>
         <Hero />
         <Features />
+        <JoinAequitas />
       </main>
     </>
   );

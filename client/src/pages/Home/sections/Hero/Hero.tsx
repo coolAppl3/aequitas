@@ -17,7 +17,7 @@ export default function Hero(): JSX.Element {
             Effortlessly sail through the arduous task of splitting multiple bills, with
             features meant to streamline the process.
           </p>
-          <Button className='bg-cta border-cta text-dark'>Get started</Button>
+          <Button className='bg-cta border-cta text-dark w-full sm:w-fit'>Get started</Button>
         </div>
       </Container>
     </section>

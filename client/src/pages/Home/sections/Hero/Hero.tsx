@@ -1,6 +1,6 @@
 import { JSX } from 'react/jsx-runtime';
-import Container from '../../../components/Container/Container';
-import Button from '../../../components/Button/Button';
+import Container from '../../../../components/Container/Container';
+import Button from '../../../../components/Button/Button';
 
 export default function Hero(): JSX.Element {
   return (

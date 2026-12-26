@@ -4,7 +4,10 @@ import Button from '../../../../components/Button/Button';
 
 export default function Hero(): JSX.Element {
   return (
-    <section className='h-[70svh] mt-2 hero'>
+    <section
+      id='hero'
+      className='h-[70svh] mt-2'
+    >
       <Container className='flex flex-col justify-center items-start'>
         <div className='text-secondary'>
           <h1 className='text-[46px] font-bold whitespace-pre-line leading-[1] mb-2'>

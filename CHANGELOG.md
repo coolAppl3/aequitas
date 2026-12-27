@@ -1,5 +1,69 @@
 # Changelog
 
+## [0.0.5] (2025-12-28)
+
+### Features
+
+- Added the following endpoints:
+  - POST `accounts/recovery/start`.
+  - PATCH `accounts/recovery/resendEmail`.
+  - PATCH `accounts/recovery/confirm`.
+- Added the following components:
+  - `SignIn`.
+  - `StartAccountRecovery`.
+  - `AccountRecovery`.
+  - `Hero`.
+  - `FeatureCard`.
+  - `JoinAequitas`.
+  - `Features`.
+- Added the following services:
+  - `signInService()`.
+  - `sendAccountRecoveryEmailService()`.
+  - `startAccountRecoveryService()` (front and back end).
+  - `resendAccountRecoveryEmailService()` (front and back end).
+  - `confirmAccountRecoveryCodeService()`.
+  - `confirmAccountRecoveryService()`.
+- Added the following helpers:
+  - `createAccountRecoveryRequestHelper()`.
+  - `findAccountRecoveryDetailsViaEmailHelper()`.
+  - `findAccountRecoveryDetailsViaPublicAccountIdHelper()`.
+  - `deleteAccountRecoveryRequestHelper()`.
+  - `suspendAccountRecoveryRequestHelper()`.
+- Added `accountRecoveryEmailTemplate()`.
+- Added `deleteExpiredAccountRecoveryRequestsCronJob()`.
+- Added `liquid-glass` class name to reduce boilerplate.
+- Added `CircuitBoardPattern` SVG pattern.
+- Added `pop-out-gentle` animation and applied it to forms for a nicer UI experience.
+- Added `getDateAndTimeString()` utility function.
+
+
+### Changes
+
+- Changed the path for verification-related components for better semantics.
+- Improve the name of some types for better semantics.
+- Changed scrollbar color to better fit the theme.
+- Changed recovery token based workflows to use a recovery code instead.
+- Reduced `ACCOUNT_RECOVERY_WINDOW`, `ACCOUNT_DELETION_WINDOW`, and `ACCOUNT_EMAIL_UPDATE_WINDOW` to 10 minutes down from an hour.
+- Changed `TopNavbar` to a fixed element instead of a sticky one.
+
+
+### Improvements
+
+- Reworded generic "Submit" buttons to more meaningful alternatives in forms.
+- Removed inconsistencies in the route used to navigate to the homepage.
+
+
+### Bug Fixes
+
+- Fixed incorrect UI states for non-navbar links in `NavbarLinks`.
+- Fixed an issue in `signInService()` and how `handleIncorrectPasswordHelper()` is used within it that was causing a database deadlock for the row.
+
+
+### Chore Changes
+
+- Updated npm packages to deal with vulnerabilities.
+
+
 ## [0.0.4] (2025-12-21)
 
 ### Features

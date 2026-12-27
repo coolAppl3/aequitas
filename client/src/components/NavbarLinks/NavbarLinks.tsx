@@ -25,9 +25,9 @@ export default function NavbarLinks({ type }: NavbarLinksProps): JSX.Element {
       className={`h-full ${type === 'top' ? 'w-[400px]' : 'w-full'} grid grid-cols-5 rounded-pill relative`}
     >
       <NavLink
-        to='/home'
+        to='/'
         className={({ isActive }) =>
-          isActive || pathname === '/'
+          isActive || pathname === '/home'
             ? `text-cta ${authenticatedNavLinkClassname}`
             : authenticatedNavLinkClassname
         }
@@ -86,9 +86,14 @@ export default function NavbarLinks({ type }: NavbarLinksProps): JSX.Element {
 
           <div
             className={`bg-overlay/40 rounded-pill absolute top-0 left-0 h-full w-1/5 z-0 transition-transform ease-in-out
-              ${pathname === '/new-collection' ? 'translate-x-[200%]' : ''}
-              ${pathname === '/collections' ? 'translate-x-[300%]' : ''}
-              ${pathname === '/account' ? 'translate-x-[400%]' : ''}
+              ${pathname.startsWith('/new-collection') ? 'translate-x-[200%]' : ''}
+              ${pathname.startsWith('/collections') ? 'translate-x-[300%]' : ''}
+              ${pathname.startsWith('/account') ? 'translate-x-[400%]' : ''}
+              ${
+                ['/', '/home', '/new-collection', '/collections', '/account'].includes(pathname)
+                  ? ''
+                  : 'hidden!'
+              }
               `}
           ></div>
         </>
@@ -114,7 +119,11 @@ export default function NavbarLinks({ type }: NavbarLinksProps): JSX.Element {
           </NavLink>
 
           <div
-            className={`bg-overlay/40 rounded-pill absolute top-0 left-0 h-full z-0 transition-transform ease-in-out ${pathname === '/sign-in' || pathname === '/sign-up' ? 'col=span-2 w-2/5' : 'col-span-1 w-1/5'} ${pathname === '/sign-in' ? 'translate-x-1/2' : ''} ${pathname === '/sign-up' ? 'translate-x-[150%]' : ''}`}
+            className={`bg-overlay/40 rounded-pill absolute top-0 left-0 h-full z-0 transition-transform ease-in-out
+              ${pathname === '/sign-in' || pathname === '/sign-up' ? 'col=span-2 w-2/5' : 'col-span-1 w-1/5'}
+              ${pathname === '/sign-in' ? 'translate-x-1/2' : ''}
+              ${pathname === '/sign-up' ? 'translate-x-[150%]' : ''}
+              ${['/', '/home', '/sign-in', '/sign-up'].includes(pathname) ? '' : 'hidden!'}`}
           ></div>
         </>
       )}

@@ -12,6 +12,9 @@ import CalendarProvider from '../providers/CalendarProvider';
 import SignUp from '../pages/SignUp/SignUp';
 import ContinueAccountVerification from '../pages/ContinueAccountVerification/ContinueAccountVerification';
 import AccountVerification from '../pages/AccountVerification/AccountVerification';
+import SignIn from '../pages/SignIn/SignIn';
+import StartAccountRecovery from '../pages/StartAccountRecovery/StartAccountRecovery';
+import AccountRecovery from '../pages/AccountRecovery/AccountRecovery';
 
 type RouteDetails = {
   path: string;
@@ -23,6 +26,7 @@ const authOnlyRoutes: RouteDetails[] = [
 ];
 
 const nonAuthOnlyRoutes: RouteDetails[] = [
+  { path: '/sign-in', element: <SignIn /> },
   {
     path: '/sign-up',
     element: (
@@ -31,8 +35,10 @@ const nonAuthOnlyRoutes: RouteDetails[] = [
       </CalendarProvider>
     ),
   },
-  { path: '/sign-up/verification/continue', element: <ContinueAccountVerification /> },
-  { path: '/sign-up/verification/:publicAccountId', element: <AccountVerification /> },
+  { path: '/verification/continue', element: <ContinueAccountVerification /> },
+  { path: '/verification/:publicAccountId', element: <AccountVerification /> },
+  { path: '/recovery/start', element: <StartAccountRecovery /> },
+  { path: '/recovery/:publicAccountId', element: <AccountRecovery /> },
 ];
 
 const publicRoutes: RouteDetails[] = [

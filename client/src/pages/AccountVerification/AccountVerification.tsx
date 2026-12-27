@@ -41,7 +41,7 @@ export default function AccountVerification(): JSX.Element {
         description: `The account ID in your URL is invalid.\nClick the link in your verification email to obtain the correct account ID.\nAlternatively, you can attempt to locate your verification request.`,
         confirmBtnTitle: 'Locate verification request',
         cancelBtnTitle: 'Go to homepage',
-        onConfirm: () => navigate('/sign-up/verification/continue'),
+        onConfirm: () => navigate('/verification/continue'),
         onCancel: () => navigate('/'),
         isDangerous: false,
       }),
@@ -116,7 +116,7 @@ export default function AccountVerification(): JSX.Element {
           description:
             errReason === 'requestNotFound'
               ? `Your account verification request doesn't exist or has expired.`
-              : `Your account was deleted due to too many failed verification attempts.`,
+              : `Your account has been deleted due to the number of failed verification attempts.`,
           confirmBtnTitle: 'Sign up again',
           cancelBtnTitle: 'Go to homepage',
           onConfirm: () => navigate('/sign-up'),
@@ -187,8 +187,6 @@ export default function AccountVerification(): JSX.Element {
     } finally {
       setIsResendingEmail(false);
     }
-
-    // TODO: continue implementation
   }
 
   function allFieldsValid(): boolean {
@@ -208,7 +206,7 @@ export default function AccountVerification(): JSX.Element {
         metaDescription='Verify your account to complete sign up.'
       />
 
-      <main className='py-4 h-available flex justify-center items-center'>
+      <main className='py-4 h-available flex justify-center items-center animate-pop-out-gentle'>
         <Container>
           <div className='py-3 px-2 overflow-hidden basic-after-definitions after:bg-primary after:brightness-105 rounded-sm shadow-simple max-w-[36rem] mx-auto grid gap-2'>
             <header className='text-sm text-secondary'>
@@ -258,7 +256,7 @@ export default function AccountVerification(): JSX.Element {
                 className='bg-cta border-cta'
                 disabled={isSubmitting}
               >
-                Submit
+                Verify account
               </Button>
             </form>
           </div>

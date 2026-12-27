@@ -24,7 +24,7 @@ export default function NotFound(): JSX.Element {
               description={`Double-check the link you've entered and try again.`}
               btnTitle={referrerLocation ? 'Go back' : 'Go to homepage'}
               btnDisabled={false}
-              onClick={() => navigate(referrerLocation || '/home')}
+              onClick={() => navigate(referrerLocation || '/')}
             />
           </div>
         </Container>

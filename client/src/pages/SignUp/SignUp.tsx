@@ -67,7 +67,7 @@ export default function SignUp(): JSX.Element {
         await signUpService({ dateOfBirthTimestamp, email, username, displayName, password })
       ).data;
 
-      navigate(`/sign-up/verification/${publicAccountId}`);
+      navigate(`/verification/${publicAccountId}`);
       displayToastMessage('Account created.');
     } catch (err: unknown) {
       console.log(err);
@@ -129,10 +129,10 @@ export default function SignUp(): JSX.Element {
         metaDescription='Sign up and get started. Aequitas is completely free.'
       />
 
-      <main className='py-4 h-available flex justify-center items-center'>
+      <main className='py-4 h-available flex justify-center items-center animate-pop-out-gentle mt-6'>
         <Container>
           <div className='py-3 px-2 overflow-hidden basic-after-definitions after:bg-primary after:brightness-105 rounded-sm shadow-simple max-w-[36rem] mx-auto grid gap-2'>
-            <h1 className='text-secondary text-xl 3xs:text-2xl font-bold mb-2'>
+            <h1 className='text-secondary text-xl 3xs:text-2xl font-bold'>
               Sign up to Aequitas
             </h1>
 
@@ -245,7 +245,7 @@ export default function SignUp(): JSX.Element {
                 className='bg-cta border-cta'
                 disabled={isSubmitting}
               >
-                Submit
+                Sign up
               </Button>
             </form>
 
@@ -263,7 +263,7 @@ export default function SignUp(): JSX.Element {
               <p>
                 Trying to verify your account?{' '}
                 <Link
-                  to='/sign-up/verification/continue'
+                  to='/verification/continue'
                   className='link'
                 >
                   Continue your account verification

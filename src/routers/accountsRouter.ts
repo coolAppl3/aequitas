@@ -14,12 +14,15 @@ import { dbPool } from '../db/db';
 import { logUnexpectedError } from '../logs/errorLogger';
 import {
   checkEmailOrUsernameTakenService,
+  confirmAccountRecoveryCodeService,
   continueAccountVerificationRequestService,
   createAccountService,
   createAccountVerificationRequestService,
   findAccountVerificationRequestService,
-  FindAccountVerificationRequestServiceReturnType,
+  FindAccountVerificationRequestServiceReturnData,
+  resendAccountRecoveryEmailService,
   signInService,
+  startAccountRecoveryService,
 } from '../services/accountServices';
 import {
   generateCryptoUuid,
@@ -258,7 +261,7 @@ accountsRouter.patch('/verification/resendEmail', async (req: Request, res: Resp
     connection = await dbPool.getConnection();
     await connection.beginTransaction();
 
-    const verificationRequestData: FindAccountVerificationRequestServiceReturnType | null =
+    const verificationRequestData: FindAccountVerificationRequestServiceReturnData | null =
       await findAccountVerificationRequestService(connection, req, res, { publicAccountId });
 
     if (!verificationRequestData) {
@@ -361,7 +364,7 @@ accountsRouter.patch('/verification/confirm', async (req: Request, res: Response
     connection = await dbPool.getConnection();
     await connection.beginTransaction();
 
-    const verificationRequestData: FindAccountVerificationRequestServiceReturnType | null =
+    const verificationRequestData: FindAccountVerificationRequestServiceReturnData | null =
       await findAccountVerificationRequestService(connection, req, res, { publicAccountId });
 
     if (!verificationRequestData) {
@@ -482,11 +485,185 @@ accountsRouter.post('/signIn', async (req: Request, res: Response) => {
 
     if (!authSessionCreated) {
       await connection.rollback();
-      return false;
+      return;
     }
 
     await connection.commit();
     res.json({});
+  } catch (err: unknown) {
+    console.log(err);
+    await connection?.rollback();
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({ err, req });
+  } finally {
+    connection?.release();
+  }
+});
+
+accountsRouter.post('/recovery/start', async (req: Request, res: Response) => {
+  type RequestData = {
+    email: string;
+  };
+
+  const requestData: RequestData = req.body;
+
+  const expectedKeys: string[] = ['email'];
+  if (undefinedValuesDetected(requestData, expectedKeys)) {
+    res.status(400).json({ message: 'Invalid request data.' });
+    return;
+  }
+
+  const { email } = requestData;
+
+  if (!isValidEmail(email)) {
+    res.status(400).json({ message: 'Invalid email.', reason: 'invalidEmail' });
+    return;
+  }
+
+  try {
+    const publicAccountId: string | null = await startAccountRecoveryService(dbPool, req, res, {
+      email,
+    });
+
+    if (!publicAccountId) {
+      return;
+    }
+
+    res.status(201).json({ publicAccountId });
+  } catch (err: unknown) {
+    console.log(err);
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+    await logUnexpectedError({ err, req });
+  }
+});
+
+accountsRouter.patch('/recovery/resendEmail', async (req: Request, res: Response) => {
+  type RequestData = {
+    publicAccountId: string;
+  };
+
+  const requestData: RequestData = req.body;
+
+  const expectedKeys: string[] = ['publicAccountId'];
+  if (undefinedValuesDetected(requestData, expectedKeys)) {
+    res.status(400).json({ message: 'Invalid request data.' });
+    return;
+  }
+
+  const { publicAccountId } = requestData;
+
+  if (!isValidUuid(publicAccountId)) {
+    res.status(400).json({ message: 'Invalid account ID.', reason: 'invalidPublicAccountId' });
+    return;
+  }
+
+  let connection: PoolConnection | null = null;
+
+  try {
+    connection = await dbPool.getConnection();
+    await connection.beginTransaction();
+
+    const emailResent: boolean = await resendAccountRecoveryEmailService(connection, req, res, {
+      publicAccountId,
+    });
+
+    if (!emailResent) {
+      await connection.rollback();
+      return;
+    }
+
+    await connection.commit();
+    res.json({});
+  } catch (err: unknown) {
+    console.log(err);
+    await connection?.rollback();
+
+    if (res.headersSent) {
+      await logUnexpectedError({
+        err,
+        req,
+        description: 'Attempted to send two responses.',
+      });
+      return;
+    }
+
+    res.status(500).json({ message: 'Internal server error.' });
+  } finally {
+    connection?.release();
+  }
+});
+
+accountsRouter.patch('/recovery/confirm', async (req: Request, res: Response) => {
+  type RequestData = {
+    publicAccountId: string;
+    recoveryCode: string;
+  };
+
+  const requestData: RequestData = req.body;
+
+  const expectedKeys: string[] = ['publicAccountId', 'recoveryCode'];
+  if (undefinedValuesDetected(requestData, expectedKeys)) {
+    res.status(400).json({ message: 'Invalid request data.' });
+    return;
+  }
+
+  const { publicAccountId, recoveryCode } = requestData;
+
+  if (!isValidUuid(publicAccountId)) {
+    res.status(400).json({ message: 'Invalid account ID.', reason: 'invalidPublicAccountId' });
+    return;
+  }
+
+  if (!isValidHexCode(recoveryCode)) {
+    res.status(400).json({ message: 'Invalid recovery code.', reason: 'invalidRecoveryCode' });
+    return;
+  }
+
+  let connection: PoolConnection | null = null;
+
+  try {
+    connection = await dbPool.getConnection();
+    await connection.beginTransaction();
+
+    const accountId: number | null = await confirmAccountRecoveryCodeService(
+      connection,
+      req,
+      res,
+      { publicAccountId, recoveryCode }
+    );
+
+    if (!accountId) {
+      await connection.rollback();
+      return;
+    }
+
+    const authSessionCreated: boolean = await createAuthSessionHelper(connection, req, res, {
+      accountId,
+      keepSignedIn: false,
+    });
+
+    await connection.commit();
+    res.json({ authSessionCreated });
   } catch (err: unknown) {
     console.log(err);
     await connection?.rollback();

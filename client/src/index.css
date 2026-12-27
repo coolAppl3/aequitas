@@ -42,7 +42,7 @@
   *::after {
     @apply m-0 p-0 box-border;
     scrollbar-width: thin;
-    scrollbar-color: #cbcbcd #333;
+    scrollbar-color: #2f4a3a #f3ebd0;
   }
 
   * {
@@ -88,16 +88,6 @@
   .h-available {
     min-height: 100vh;
     min-height: 100svh;
-  }
-
-  .h-available {
-    min-height: 100vh;
-    min-height: 100svh;
-
-    @media (min-width: 831px) {
-      min-height: calc(100vh - 7rem);
-      min-height: calc(100svh - 7rem);
-    }
   }
 
   .h-line {
@@ -148,5 +138,13 @@
 
   input.animate-shake:focus {
     animation: none !important;
+  }
+
+  .liquid-glass {
+    @apply bg-white/5 backdrop-blur-[2px] border-1 border-overlay/40 shadow-centered-tiny relative after:absolute after:-z-1 after:top-0 after:left-0 after:w-full after:h-full after:bg-overlay/40 text-light;
+  }
+
+  #hero {
+    background-image: url(./assets/svg//CircuitBoardPattern.svg);
   }
 }

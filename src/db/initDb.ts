@@ -73,7 +73,7 @@ async function createAccountRecoveryTable(): Promise<void> {
       `CREATE TABLE IF NOT EXISTS account_recovery (
         request_id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
         account_id INT UNSIGNED NOT NULL UNIQUE,
-        recovery_token CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        recovery_code VARCHAR(10) NOT NULL COLLATE utf8mb4_bin,
         emails_sent TINYINT UNSIGNED NOT NULL CHECK(emails_sent <= ?),
         failed_attempts TINYINT UNSIGNED NOT NULL CHECK(failed_attempts <= ?),
         expiry_timestamp BIGINT UNSIGNED NOT NULL,

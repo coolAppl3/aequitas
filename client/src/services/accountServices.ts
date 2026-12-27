@@ -61,3 +61,52 @@ export function confirmAccountVerificationService(
 ): Promise<AxiosResponse<ConfirmAccountVerificationServiceData>> {
   return axiosInstance.patch('/accounts/verification/confirm', body);
 }
+
+type SignInServicePayload = {
+  email: string;
+  password: string;
+  keepSignedIn: boolean;
+};
+
+export function signInService(body: SignInServicePayload): Promise<AxiosResponse> {
+  return axiosInstance.post('/accounts/signIn', body);
+}
+
+type StartAccountRecoveryServicePayload = {
+  email: string;
+};
+
+type StartAccountRecoveryServiceData = {
+  publicAccountId: string;
+};
+
+export function startAccountRecoveryService(
+  body: StartAccountRecoveryServicePayload
+): Promise<AxiosResponse<StartAccountRecoveryServiceData>> {
+  return axiosInstance.post('/accounts/recovery/start', body);
+}
+
+type ResendAccountRecoveryEmailServicePayload = {
+  publicAccountId: string;
+};
+
+export function resendAccountRecoveryEmailService(
+  body: ResendAccountRecoveryEmailServicePayload
+): Promise<AxiosResponse> {
+  return axiosInstance.patch('/accounts/recovery/resendEmail', body);
+}
+
+type ConfirmAccountRecoveryServicePayload = {
+  publicAccountId: string;
+  recoveryCode: string;
+};
+
+type ConfirmAccountRecoveryServiceData = {
+  authSessionCreated: boolean;
+};
+
+export async function confirmAccountRecoveryService(
+  body: ConfirmAccountRecoveryServicePayload
+): Promise<AxiosResponse<ConfirmAccountRecoveryServiceData>> {
+  return axiosInstance.patch('/accounts/recovery/confirm', body);
+}

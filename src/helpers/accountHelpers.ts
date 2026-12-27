@@ -1,13 +1,18 @@
-import { Pool, PoolConnection, ResultSetHeader } from 'mysql2/promise';
+import { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { logUnexpectedError } from '../logs/errorLogger';
 import { Request, Response } from 'express';
 import {
   ACCOUNT_EMAILS_SENT_LIMIT,
   ACCOUNT_FAILED_ATTEMPTS_LIMIT,
   ACCOUNT_FAILED_SIGN_IN_LIMIT,
+  ACCOUNT_RECOVERY_WINDOW,
 } from '../util/constants/accountConstants';
 import { purgeAuthSessionsHelper } from './authHelpers';
 import { removeRequestCookie } from '../util/cookieUtils';
+import { generatePlaceHolders } from '../util/sql/sqlUtils';
+import { generateHexCode } from '../util/randomGenerator';
+import { sendAccountRecoveryEmailService } from '../services/emailServices';
+import { hourMilliseconds } from '../util/constants/globalConstants';
 
 type AccountRequestTables =
   | 'account_verification'
@@ -251,7 +256,7 @@ export async function handleIncorrectPasswordHelper(
 }
 
 export async function incrementFailedSignInAttemptsHelper(
-  executor: Pool | PoolConnection,
+  executor: Pool,
   req: Request,
   data: {
     accountId: number;
@@ -289,6 +294,269 @@ export async function incrementFailedSignInAttemptsHelper(
       err,
       req,
       helperName: incrementFailedSignInAttemptsHelper.name,
+    });
+
+    return false;
+  }
+}
+
+type RecoveryRequestDetails =
+  | {
+      request_id: number;
+      recovery_code: string;
+      emails_sent: number;
+      failed_attempts: number;
+      expiry_timestamp: number;
+    }
+  | {
+      request_id: null;
+      recovery_code: null;
+      emails_sent: null;
+      failed_attempts: null;
+      expiry_timestamp: null;
+    };
+
+type FindAccountRecoveryDetailsViaEmailHelperData = {
+  account_id: number;
+  public_account_id: string;
+  display_name: string;
+  is_verified: boolean;
+} & RecoveryRequestDetails;
+
+export async function findAccountRecoveryDetailsViaEmailHelper(
+  executor: Pool,
+  req: Request,
+  data: {
+    email: string;
+  }
+): Promise<FindAccountRecoveryDetailsViaEmailHelperData | null> {
+  const { email } = data;
+
+  try {
+    const [accountRows] = await executor.execute<RowDataPacket[]>(
+      `SELECT
+        accounts.account_id,
+        accounts.public_account_id,
+        accounts.display_name,
+        accounts.is_verified,
+        account_recovery.request_id,
+        account_recovery.recovery_code,
+        account_recovery.emails_sent,
+        account_recovery.failed_attempts,
+        account_recovery.expiry_timestamp
+      FROM
+        accounts
+      LEFT JOIN
+        account_recovery USING(account_id)
+      WHERE
+        accounts.email = ?;`,
+      [email]
+    );
+
+    const accountDetails = (accountRows[0] ||
+      null) as FindAccountRecoveryDetailsViaEmailHelperData | null;
+
+    return accountDetails;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: findAccountRecoveryDetailsViaEmailHelper.name,
+    });
+
+    return null;
+  }
+}
+
+type FindAccountRecoveryDetailsViaPublicAccountIdHelperType = {
+  account_id: number;
+  email: string;
+  display_name: string;
+  is_verified: boolean;
+} & RecoveryRequestDetails;
+
+export async function findAccountRecoveryDetailsViaPublicAccountIdHelper(
+  executor: PoolConnection,
+  req: Request,
+  data: {
+    publicAccountId: string;
+  }
+): Promise<FindAccountRecoveryDetailsViaPublicAccountIdHelperType | null> {
+  const { publicAccountId } = data;
+
+  try {
+    const [accountRows] = await executor.execute<RowDataPacket[]>(
+      `SELECT
+        accounts.account_id,
+        accounts.email,
+        accounts.display_name,
+        accounts.is_verified,
+        account_recovery.request_id,
+        account_recovery.recovery_code,
+        account_recovery.emails_sent,
+        account_recovery.failed_attempts,
+        account_recovery.expiry_timestamp
+      FROM
+        accounts
+      LEFT JOIN
+        account_recovery USING(account_id)
+      WHERE
+        accounts.public_account_id = ?
+      FOR UPDATE;`,
+      [publicAccountId]
+    );
+
+    const accountDetails = (accountRows[0] ||
+      null) as FindAccountRecoveryDetailsViaPublicAccountIdHelperType | null;
+
+    return accountDetails;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: findAccountRecoveryDetailsViaEmailHelper.name,
+    });
+
+    return null;
+  }
+}
+
+export async function createAccountRecoveryRequestHelper(
+  executor: Pool,
+  req: Request,
+  data: {
+    accountId: number;
+    publicAccountId: string;
+    email: string;
+    displayName: string;
+  }
+): Promise<boolean> {
+  const { accountId, publicAccountId, email, displayName } = data;
+
+  const recoveryCode: string = generateHexCode();
+  const expiryTimestamp: number = Date.now() + ACCOUNT_RECOVERY_WINDOW;
+
+  try {
+    await executor.execute<ResultSetHeader>(
+      `INSERT INTO account_recovery (
+        account_id,
+        recovery_code,
+        emails_sent,
+        failed_attempts,
+        expiry_timestamp
+      ) VALUES (${generatePlaceHolders(5)});`,
+      [accountId, recoveryCode, 1, 0, expiryTimestamp]
+    );
+
+    await sendAccountRecoveryEmailService({
+      to: email,
+      publicAccountId,
+      displayName,
+      recoveryCode,
+    });
+
+    return true;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: createAccountRecoveryRequestHelper.name,
+    });
+
+    return false;
+  }
+}
+
+export async function deleteAccountRecoveryRequestHelper(
+  executor: PoolConnection,
+  req: Request,
+  data: {
+    requestId: number;
+  }
+): Promise<boolean> {
+  const { requestId } = data;
+
+  try {
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `DELETE FROM
+        account_recovery
+      WHERE
+        request_id = ?;`,
+      [requestId]
+    );
+
+    const requestDeleted: boolean = resultSetHeader.affectedRows > 0;
+
+    if (!requestDeleted) {
+      await logUnexpectedError({
+        err: null,
+        req,
+        helperName: deleteAccountRecoveryRequestHelper.name,
+        description: 'Failed to delete account_recovery row.',
+      });
+    }
+
+    return requestDeleted;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: deleteAccountRecoveryRequestHelper.name,
+    });
+
+    return false;
+  }
+}
+
+export async function suspendAccountRecoveryRequestHelper(
+  executor: Pool,
+  req: Request,
+  data: {
+    requestId: number;
+    expiryTimestamp: number;
+  }
+): Promise<boolean> {
+  const { requestId, expiryTimestamp } = data;
+  const newExpiryTimestamp: number = expiryTimestamp + hourMilliseconds;
+
+  try {
+    const [resultSetHeader] = await executor.execute<ResultSetHeader>(
+      `UPDATE
+        account_recovery
+      SET
+        expiry_timestamp = ?
+      WHERE
+        request_id = ?;`,
+      [requestId, newExpiryTimestamp]
+    );
+
+    const requestSuspended: boolean = resultSetHeader.affectedRows > 0;
+
+    if (!requestSuspended) {
+      await logUnexpectedError({
+        err: null,
+        req,
+        helperName: deleteAccountRecoveryRequestHelper.name,
+        description: 'Failed to delete account_recovery row.',
+      });
+    }
+
+    return requestSuspended;
+  } catch (err: unknown) {
+    console.log(err);
+
+    await logUnexpectedError({
+      err,
+      req,
+      helperName: deleteAccountRecoveryRequestHelper.name,
     });
 
     return false;

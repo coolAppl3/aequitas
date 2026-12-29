@@ -1,3 +1,4 @@
+import { SMTPError } from 'nodemailer/lib/smtp-connection';
 import { logUnexpectedError } from '../logs/errorLogger';
 import accountRecoveryEmailTemplate, {
   AccountRecoveryEmailTemplate,
@@ -6,6 +7,7 @@ import accountVerificationEmailTemplate, {
   AccountVerificationEmailTemplate,
 } from '../util/email/emailTemplates/accountVerificationTemplate';
 import { emailTransporter } from '../util/email/emailTransporter';
+import { NodemailerError } from 'nodemailer';
 
 type SendEmailServiceType = {
   to: string;
@@ -13,30 +15,97 @@ type SendEmailServiceType = {
   html: string;
 };
 
-async function sendEmailService({ to, subject, html }: SendEmailServiceType): Promise<void> {
+type SendEmailServiceData = {
+  emailSent: boolean;
+  quotaReached: boolean;
+};
+
+async function sendEmailService({
+  to,
+  subject,
+  html,
+}: SendEmailServiceType): Promise<SendEmailServiceData> {
   try {
-    await emailTransporter.sendMail({
-      from: `Aequitas <${process.env.TRANSPORTER_USER}>`,
+    const { accepted } = await emailTransporter.sendMail({
+      from: `Aequitas <${process.env.TRANSPORTER_EMAIL}>`,
       to,
       subject,
       html,
     });
+
+    const emailSent: boolean = accepted.length > 0;
+
+    if (!emailSent) {
+      await logUnexpectedError({
+        err: null,
+        serviceName: sendEmailService.name,
+        description: 'Failed to send email.',
+      });
+
+      return {
+        emailSent: false,
+        quotaReached: false,
+      };
+    }
+
+    return {
+      emailSent,
+      quotaReached: false,
+    };
   } catch (err: unknown) {
-    console.log(err);
+    console.log(err as NodemailerError);
+
+    if (!isNodeMailerError(err)) {
+      return {
+        emailSent: false,
+        quotaReached: false,
+      };
+    }
+
+    if (err.response === 'Sending rate or daily sending limit exceeded. Retry later.') {
+      await logUnexpectedError({
+        err,
+        serviceName: sendEmailService.name,
+        description: 'Email quota reached.',
+      });
+
+      return {
+        emailSent: false,
+        quotaReached: true,
+      };
+    }
+
     await logUnexpectedError({
       err,
       serviceName: sendEmailService.name,
       description: 'Failed to send email.',
     });
+
+    return {
+      emailSent: false,
+      quotaReached: false,
+    };
   }
+}
+
+function isNodeMailerError(err: unknown): err is NodemailerError {
+  if (typeof err !== 'object' || err === null) {
+    return false;
+  }
+
+  if (!('response' in err) || !('responseCode' in err)) {
+    return false;
+  }
+
+  return true;
 }
 
 export async function sendAccountVerificationEmailService(
   payload: { to: string } & AccountVerificationEmailTemplate
-): Promise<void> {
+): Promise<SendEmailServiceData> {
   const { to, ...rest } = payload;
 
-  await sendEmailService({
+  return await sendEmailService({
     to,
     subject: 'Aequitas - Account Verification',
     html: accountVerificationEmailTemplate({ ...rest }),
@@ -45,10 +114,10 @@ export async function sendAccountVerificationEmailService(
 
 export async function sendAccountRecoveryEmailService(
   payload: { to: string } & AccountRecoveryEmailTemplate
-): Promise<void> {
+): Promise<SendEmailServiceData> {
   const { to, ...rest } = payload;
 
-  await sendEmailService({
+  return await sendEmailService({
     to,
     subject: 'Aequitas - Account Recovery',
     html: accountRecoveryEmailTemplate({ ...rest }),

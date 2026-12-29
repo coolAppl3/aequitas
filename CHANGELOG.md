@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.6] (2025-12-29)
+
+### Changes
+
+- Changed how baseURL is determined in `axiosInstance`.
+- Changed `sendEmailService()` to use a different environmental variable in the `from` field.
+- Changed email resending logic to now await a confirmation of the email being sent and also account for email sending quotas.
+
+
+### Bug Fixes
+
+- Fixed dependency-related issues.
+
+
 ## [0.0.5] (2025-12-28)
 
 ### Features

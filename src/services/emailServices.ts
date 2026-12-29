@@ -16,7 +16,7 @@ type SendEmailServiceType = {
 async function sendEmailService({ to, subject, html }: SendEmailServiceType): Promise<void> {
   try {
     await emailTransporter.sendMail({
-      from: `Aequitas <${process.env.TRANSPORTER_USER}>`,
+      from: `Aequitas <${process.env.TRANSPORTER_EMAIL}>`,
       to,
       subject,
       html,

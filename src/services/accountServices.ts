@@ -671,13 +671,26 @@ export async function resendAccountRecoveryEmailService(
       return false;
     }
 
-    await sendAccountRecoveryEmailService({
+    const { emailSent, quotaReached } = await sendAccountRecoveryEmailService({
       to: accountDetails.email,
-      publicAccountId,
       displayName: accountDetails.display_name,
+      publicAccountId,
       recoveryCode: accountDetails.recovery_code,
     });
-    return true;
+
+    if (emailSent) {
+      return true;
+    }
+
+    if (quotaReached) {
+      res
+        .status(503)
+        .json({ message: `Temporarily can't send emails.`, reason: 'tempFailure' });
+      return false;
+    }
+
+    res.status(503).json({ message: 'Failed to resend email.', reason: 'resendFailed' });
+    return false;
   } catch (err: unknown) {
     console.log(err);
 

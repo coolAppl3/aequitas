@@ -301,15 +301,30 @@ accountsRouter.patch('/verification/resendEmail', async (req: Request, res: Resp
       return;
     }
 
-    await connection.commit();
-    res.json({ verificationEmailsSent: verificationEmailsSent + 1 });
-
-    await sendAccountVerificationEmailService({
+    const { emailSent, quotaReached } = await sendAccountVerificationEmailService({
       to: email,
       displayName,
       publicAccountId,
       verificationCode,
     });
+
+    if (emailSent) {
+      await connection.commit();
+      res.json({});
+
+      return;
+    }
+
+    await connection.rollback();
+
+    if (quotaReached) {
+      res
+        .status(503)
+        .json({ message: `Temporarily can't send emails.`, reason: 'tempFailure' });
+      return;
+    }
+
+    res.status(503).json({ message: 'Failed to resend email.', reason: 'resendFailed' });
   } catch (err: unknown) {
     console.log(err);
     await connection?.rollback();

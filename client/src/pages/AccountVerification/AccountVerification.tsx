@@ -141,15 +141,13 @@ export default function AccountVerification(): JSX.Element {
     setIsResendingEmail(true);
 
     try {
-      const { verificationEmailsSent } = (
-        await resendAccountVerificationEmailService({ publicAccountId })
-      ).data;
+      await resendAccountVerificationEmailService({ publicAccountId });
 
       setEmailResentTimestamp(Date.now());
       displayToastMessage('Email resent.');
     } catch (err: unknown) {
       console.log(err);
-      const { isHandled, errMessage, errReason } = handleApiError(err);
+      const { isHandled, errReason } = handleApiError(err);
 
       if (isHandled) {
         return;

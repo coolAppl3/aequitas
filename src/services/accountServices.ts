@@ -18,7 +18,6 @@ import {
   handleIncorrectPasswordHelper,
   incrementAccountRequestEmailsSentHelper,
   incrementFailedAccountRequestAttemptsHelper,
-  incrementFailedSignInAttemptsHelper,
   suspendAccountRecoveryRequestHelper,
 } from '../helpers/accountHelpers';
 import { createAuthSessionHelper } from '../helpers/authHelpers';
